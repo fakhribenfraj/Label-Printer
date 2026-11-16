@@ -1,19 +1,23 @@
-import { Fragment } from "react";
 import bwip from "bwip-js";
+import type { LabelData } from "../lib/label.ts";
 
 // rough text-fit: font size (pt) so `text` fits in `mm` on one line
-const fit = (text, max, mm, k = 0.62) =>
+const fit = (text: string | null | undefined, max: number, mm: number, k = 0.62) =>
   Math.max(
     6,
     Math.min(max, mm / (Math.max(1, String(text ?? "").length) * k * 0.3528)),
   );
 
-const svg = (opts) =>
-  bwip.toSVG(opts).replace("<svg ", '<svg preserveAspectRatio="none" ');
+const svg = (opts: Record<string, unknown>) =>
+  bwip(opts).replace("<svg ", '<svg preserveAspectRatio="none" ');
 
 /* ── Label sections — edit freely; print styles live in app/print/vertical.css ── */
 
-const Barcode = ({ code }) => (
+interface BarcodeProps {
+  code: string;
+}
+
+const Barcode = ({ code }: BarcodeProps) => (
   <div className="barcode">
     <div
       className="bc"
@@ -30,7 +34,12 @@ const Barcode = ({ code }) => (
   </div>
 );
 
-function Header({ senderName, code }) {
+interface HeaderProps {
+  senderName?: string | null;
+  code: string;
+}
+
+function Header({ code }: HeaderProps) {
   return (
     <div className="hd">
       <div className="r">
@@ -43,7 +52,12 @@ function Header({ senderName, code }) {
   );
 }
 
-function RouteBand({ origin, dest }) {
+interface RouteBandProps {
+  origin?: string;
+  dest?: string;
+}
+
+function RouteBand({ origin, dest }: RouteBandProps) {
   return (
     <div className="band">
       {origin}
@@ -53,7 +67,13 @@ function RouteBand({ origin, dest }) {
   );
 }
 
-function Badges({ fragile, openParcel, exchange }) {
+interface BadgesProps {
+  fragile?: boolean;
+  openParcel?: boolean;
+  exchange?: boolean;
+}
+
+function Badges({ fragile, openParcel, exchange }: BadgesProps) {
   return (
     <div className="bd">
       {fragile && <div className="b k">FRAGILE</div>}
@@ -63,7 +83,14 @@ function Badges({ fragile, openParcel, exchange }) {
   );
 }
 
-function Recipient({ name, phone, address, area }) {
+interface RecipientProps {
+  name?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  area?: string | null;
+}
+
+function Recipient({ name, phone, address, area }: RecipientProps) {
   const nm = String(name ?? "");
   const addr = String(address ?? "");
   return (
@@ -97,7 +124,14 @@ function Recipient({ name, phone, address, area }) {
   );
 }
 
-function CashSection({ prepaid, subtotal, delivery, total }) {
+interface CashSectionProps {
+  prepaid: boolean;
+  subtotal: string;
+  delivery: string;
+  total: string;
+}
+
+function CashSection({ prepaid, subtotal, delivery, total }: CashSectionProps) {
   return (
     <div className="cash">
       <h4>{prepaid ? "PAYÉ D'AVANCE" : "À ENCAISSER · ESPÈCES"}</h4>
@@ -119,7 +153,14 @@ function CashSection({ prepaid, subtotal, delivery, total }) {
   );
 }
 
-function SenderLines({ name, phone, address, cin }) {
+interface SenderLinesProps {
+  name?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  cin?: string | null;
+}
+
+function SenderLines({ name, phone, address, cin }: SenderLinesProps) {
   const lines = [
     name && phone ? `${name} · ${phone}` : name || phone,
     address,
@@ -134,7 +175,12 @@ function SenderLines({ name, phone, address, cin }) {
   );
 }
 
-function ProductSection({ product, storeUrl }) {
+interface ProductSectionProps {
+  product: string;
+  storeUrl: string;
+}
+
+function ProductSection({ product, storeUrl }: ProductSectionProps) {
   return (
     <div className="bt">
       <div className="lab">PRODUIT</div>
@@ -153,7 +199,17 @@ function ProductSection({ product, storeUrl }) {
     </div>
   );
 }
-function ExpediteurSection({ sender }) {
+
+interface ExpediteurSectionProps {
+  sender?: {
+    name?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    cin?: string | null;
+  } | null;
+}
+
+function ExpediteurSection({ sender }: ExpediteurSectionProps) {
   return (
     <div className="sd">
       <div className="lab">EXPÉDITEUR</div>
@@ -166,7 +222,12 @@ function ExpediteurSection({ sender }) {
     </div>
   );
 }
-function Footer({ reference }) {
+
+interface FooterProps {
+  reference: string | number;
+}
+
+function Footer({ reference }: FooterProps) {
   return (
     <div className="ft">
       Le transporteur n&#39;intervient pas dans la vente. L&#39;expéditeur
@@ -179,15 +240,15 @@ function Footer({ reference }) {
 
 /**
  * Vertical 100×150 mm shipping label.
- * Props = LabelData produced by lib/label.js toLabel().
+ * Props = LabelData produced by lib/label.ts toLabel().
  */
-const esc = (s) =>
+const esc = (s: string | null | undefined) =>
   String(s ?? "").replace(
     /[&<>"]/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] || "",
   );
 
-export default function VerticalLabel(d) {
+export default function VerticalLabel(d: LabelData) {
   return (
     <section className="l">
       <div className="in">

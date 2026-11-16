@@ -7,15 +7,21 @@ import { Redis } from "@upstash/redis";
 // files in ./data. Same load/save interface either way.
 const dir = path.join(process.cwd(), "data");
 const useRedis = !!(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL);
-let kv = null;
+let kv: ReturnType<typeof Redis.fromEnv> | null = null;
 const redis = () => (kv ??= Redis.fromEnv());
 
-export async function load(name, fallback) {
+export async function load<T>(name: string, fallback: T): Promise<T> {
   if (useRedis) {
     try {
-      return (await redis().get(name)) ?? fallback;
+      const raw = await redis().get(name);
+      if (raw === null || raw === undefined) return fallback;
+      try {
+        return JSON.parse(String(raw));
+      } catch {
+        return fallback;
+      }
     } catch (e) {
-      console.error(`load ${name} failed:`, e.message);
+      console.error(`load ${name} failed:`, e instanceof Error ? e.message : String(e));
       return fallback;
     }
   }
@@ -26,7 +32,7 @@ export async function load(name, fallback) {
   }
 }
 
-export async function save(name, value) {
+export async function save<T>(name: string, value: T): Promise<void> {
   if (useRedis) {
     await redis().set(name, value);
     return;
@@ -36,7 +42,7 @@ export async function save(name, value) {
     await fs.writeFile(path.join(dir, name + ".json"), JSON.stringify(value));
   } catch (e) {
     console.error(
-      `save ${name} failed (${e.code ?? e.message}): ./data is read-only on Vercel — ` +
+      `save ${name} failed (${(e as NodeJS.ErrnoException).code ?? (e as Error).message}): ./data is read-only on Vercel — ` +
       "install the Upstash integration so UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN are set"
     );
     throw e;

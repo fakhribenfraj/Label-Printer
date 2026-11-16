@@ -1,5 +1,10 @@
 export const metadata = { title: "Étiquettes Converty" };
-export default function Root({ children }) {
+
+export type Children = {
+  children: React.ReactNode;
+};
+
+export default function Root({ children }: Children) {
   return (
     <html lang="fr">
       <body
