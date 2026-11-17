@@ -17,6 +17,8 @@ interface OrderListItem {
   cur: string | undefined;
   at: string;
   printed: boolean;
+  deliveryHandoverDate?: string | null;
+  items: string[];
 }
 
 const AuthError = ({ message }: { message: string }) => (
@@ -67,6 +69,11 @@ export default async function Home({ searchParams }: PageProps) {
     cur: o.currencyCode ?? undefined,
     at: o.createdAt,
     printed: !!o.printed,
+    deliveryHandoverDate: o.deliveryHandoverDate ?? null,
+    items: (o.cart || []).map((l) => {
+      const v = (l.selectedVariants || []).map((x) => x.value).filter(Boolean).join(", ");
+      return `${l.quantity}x ${l.product?.name || ""}${v ? ` (${v})` : ""}`;
+    }),
   }));
   const tpls = Object.entries(templates).map(([id, t]) => ({ id, name: t.name }));
   return (
