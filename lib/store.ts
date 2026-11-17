@@ -15,8 +15,12 @@ export async function load<T>(name: string, fallback: T): Promise<T> {
     try {
       const raw = await redis().get(name);
       if (raw === null || raw === undefined) return fallback;
+      // Upstash Redis client auto-deserializes JSON responses (parseResponse ->
+      // JSON.parse). If raw is already an object/array/number, return it directly.
+      // Only JSON.parse when raw is still a string (e.g. a plain string value).
+      if (typeof raw !== "string") return raw as T;
       try {
-        return JSON.parse(String(raw));
+        return JSON.parse(raw);
       } catch {
         return fallback;
       }

@@ -16,6 +16,7 @@ export interface Customer {
   address?: string | null;
   town?: string | null;
   city?: string | null;
+  country?: string | null;
   note?: string | null;
 }
 

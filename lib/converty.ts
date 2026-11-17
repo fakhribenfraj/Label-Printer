@@ -39,6 +39,9 @@ export interface ConvertyApiOrder {
   customer?: ConvertyOrder["customer"];
   total?: ConvertyOrder["total"];
   cart?: ConvertyOrder["cart"];
+  // Local-only operator workflow fields, preserved across syncs/webhooks
+  deliveryHandoverDate?: string | null;
+  notes?: string | null;
 }
 
 interface ConvertyOrdersResponse {
@@ -127,7 +130,9 @@ export const getStore = async (): Promise<Store> => {
 // GET /orders is limited to 20 calls/hour/store: fetch big pages, cache on disk,
 // and keep the cache fresh through the order.create / order.update webhooks.
 export async function syncOrders(maxPages = 5) {
+  const existing = await load<Record<string, ConvertyApiOrder>>("orders", {});
   const byId: Record<string, ConvertyApiOrder> = {}; // fresh cache — stale orders not in the API response are dropped
+  const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
   let page = 1,
     total = Infinity;
   while (page <= maxPages && (page - 1) * 200 < total) {
@@ -135,7 +140,25 @@ export async function syncOrders(maxPages = 5) {
       `/api/v1/orders?page=${page}&limit=200`,
     )) as ConvertyOrdersResponse;
     total = res.count;
-    for (const o of res.data) byId[o._id] = o;
+    for (const o of res.data) {
+      const cached = existing[o._id];
+      const merged: ConvertyApiOrder = { ...o };
+      // Preserve local-only operator fields from cached order so they
+      // are not overwritten by Converty syncs (read-only scopes).
+      if (cached) {
+        for (const field of LOCAL_ONLY_FIELDS) {
+          const value = (cached as any)[field];
+          if (value !== undefined && value !== null) {
+            (merged as any)[field] = value;
+          }
+        }
+      }
+      // Default delivery handover date to current day on first sync appearance
+      if (!merged.deliveryHandoverDate) {
+        merged.deliveryHandoverDate = today;
+      }
+      byId[o._id] = merged;
+    }
     page++;
   }
   await save("orders", byId);
@@ -143,9 +166,36 @@ export async function syncOrders(maxPages = 5) {
   return Object.keys(byId).length;
 }
 
+// Local-only operator workflow fields preserved across Converty syncs/webhooks.
+const LOCAL_ONLY_FIELDS = ["printed", "deliveryHandoverDate", "notes", "status"] as const;
+
 export async function upsertOrder(order: ConvertyApiOrder) {
   const byId = await load<Record<string, ConvertyApiOrder>>("orders", {});
+  const existing = byId[order._id];
+  if (existing) {
+    // Preserve local-only operator fields from the cached order so they
+    // are not overwritten by Converty updates (read-only scopes).
+    for (const field of LOCAL_ONLY_FIELDS) {
+      const value = (existing as any)[field];
+      if (value !== undefined && value !== null) {
+        (order as any)[field] = value;
+      }
+    }
+  }
   byId[order._id] = order;
+  await save("orders", byId);
+}
+
+// Update only local-only operator fields for an order, preserving all
+// Converty-sourced fields from the cached copy.
+export async function updateOrderFields(
+  id: string,
+  updates: Partial<Pick<ConvertyApiOrder, "status" | "notes" | "deliveryHandoverDate" | "printed">>
+) {
+  const byId = await load<Record<string, ConvertyApiOrder>>("orders", {});
+  const existing = byId[id];
+  if (!existing) return;
+  byId[id] = { ...existing, ...updates };
   await save("orders", byId);
 }
 
