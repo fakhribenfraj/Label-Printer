@@ -38,10 +38,12 @@ export default async function Home() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Overview</h1>
-        <p className="text-muted-foreground">
-          Order fulfillment at a glance. Counts reflect the last sync.
-        </p>
+        <div>
+          <h1 className="text-headline-large">Overview</h1>
+          <p className="text-body-large text-muted-foreground">
+            Order fulfillment at a glance. Counts reflect the last sync.
+          </p>
+        </div>
       </div>
 
       {/* Count cards */}
@@ -52,8 +54,10 @@ export default async function Home() {
       </div>
 
       {/* Recent orders */}
-      <div className="rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
-        <h2 className="text-lg font-bold p-4 border-b">Recent orders</h2>
+      <div className="rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden">
+        <div className="p-4 border-b border-border">
+          <h2 className="text-title-large">Recent orders</h2>
+        </div>
         {recent.length === 0 ? (
           <div className="p-8 text-center text-muted-foreground">
             No orders yet. Click "Sync orders" to load.
@@ -61,17 +65,17 @@ export default async function Home() {
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b">
-                <th className="text-left p-3">#</th>
-                <th className="text-left p-3">Customer</th>
-                <th className="text-left p-3">Status</th>
+              <tr className="border-b border-border">
+                <th className="text-left p-3 text-label-medium uppercase tracking-wider">#</th>
+                <th className="text-left p-3 text-label-medium uppercase tracking-wider">Customer</th>
+                <th className="text-left p-3 text-label-medium uppercase tracking-wider">Status</th>
               </tr>
             </thead>
             <tbody>
               {recent.map((o) => (
                 <tr
                   key={o.id}
-                  className="border-b hover:bg-muted/50 transition-colors"
+                  className="border-b border-border hover:bg-surface-variant transition-colors duration-150"
                 >
                   <td className="p-3">{o.ref}</td>
                   <td className="p-3">{o.name || "—"}</td>
@@ -88,7 +92,7 @@ export default async function Home() {
         <SyncButton />
         <a
           href="/print"
-          className="px-4 py-2 rounded-md border bg-transparent hover:bg-accent transition-colors"
+          className="px-4 py-2 rounded-lg border border-border bg-transparent hover:bg-surface-variant text-sm font-medium transition-colors duration-150"
         >
           Print labels
         </a>
@@ -99,9 +103,11 @@ export default async function Home() {
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4">
-      <div className="text-sm text-muted-foreground">{label}</div>
-      <div className="text-2xl font-bold">{value}</div>
+    <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
+      <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
+        {label}
+      </div>
+      <div className="text-headline-large font-bold">{value}</div>
     </div>
   );
 }

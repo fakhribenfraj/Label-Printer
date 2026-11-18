@@ -1,8 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "./ui/button";
+import { ArrowsClockwise } from "@phosphor-icons/react";
 
-export default function SyncButton() {
+interface SyncButtonProps {
+  iconOnly?: boolean;
+}
+
+export default function SyncButton({ iconOnly = false }: SyncButtonProps) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
@@ -25,16 +31,24 @@ export default function SyncButton() {
   }
 
   return (
-    <div className="flex items-end gap-3">
-      <button
+    <div className="flex items-end gap-3 w-full">
+      <Button
         onClick={sync}
         disabled={busy}
-        className="px-4 py-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+        size={iconOnly ? "sm" : "default"}
+        className={iconOnly ? "w-9 h-9 px-0" : "w-full"}
+        aria-label="Sync orders"
       >
-        {busy ? "Syncing…" : "Sync orders"}
-      </button>
-      {msg && (
-        <span className="text-sm text-muted-foreground">{msg}</span>
+        {iconOnly ? (
+          <ArrowsClockwise size={18} weight="fill" />
+        ) : busy ? (
+          "Syncing…"
+        ) : (
+          "Sync orders"
+        )}
+      </Button>
+      {!iconOnly && msg && (
+        <span className="text-label-medium text-muted-foreground">{msg}</span>
       )}
     </div>
   );

@@ -3,6 +3,13 @@
 import { useEffect, useState, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Check,
+  House,
+  Package,
+  CaretLeft,
+  CaretRight,
+} from "@phosphor-icons/react";
+import {
   Sheet,
   SheetTrigger,
   SheetClose,
@@ -11,6 +18,7 @@ import {
   SheetTitle,
 } from "./ui/sheet";
 import { Button } from "./ui/button";
+import SyncButton from "./SyncButton";
 
 const DRAWER_OPEN_KEY = "converty-drawer-open";
 
@@ -32,7 +40,6 @@ export default function SidebarDrawer({ className }: SidebarDrawerProps = {}) {
     return "confirmation";
   }, [pathname]);
 
-  // Persist drawer open state across navigation
   useEffect(() => {
     const saved = localStorage.getItem(DRAWER_OPEN_KEY);
     if (saved !== null) {
@@ -40,7 +47,6 @@ export default function SidebarDrawer({ className }: SidebarDrawerProps = {}) {
     }
   }, []);
 
-  // Detect mobile
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
     setIsMobile(mq.matches);
@@ -72,44 +78,63 @@ export default function SidebarDrawer({ className }: SidebarDrawerProps = {}) {
             isOpen ? "w-64" : "w-20",
             "max-w-64 transition-width duration-300 overflow-hidden",
             "flex flex-col items-start justify-between gap-1",
-            "border-r",
+            "shadow-md",
           )}
         >
-          <div className="flex items-center justify-center gap-2 p-3 border-b lg:px-2">
-            <span className="text-lg font-bold tracking-tight lg:ml-2">C</span>
+          <div
+            className="flex items-center justify-between gap-2 p-3 lg:px-2 cursor-pointer"
+            onClick={handleToggle}
+          >
+            <div className="flex items-center gap-2">
+              <img src="/icon.png" alt="Converty" width={24} height={24} />
+              {!isOpen ? null : (
+                <span className="text-lg font-bold tracking-tight lg:ml-2">
+                  Converty
+                </span>
+              )}
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleToggle();
+              }}
+              aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+              className="hidden lg:block w-8 h-8 px-0"
+            >
+              {isOpen ? (
+                <CaretLeft size={16} weight="fill" />
+              ) : (
+                <CaretRight size={16} weight="fill" />
+              )}
+            </Button>
           </div>
           <nav className="flex-1 flex flex-col gap-1 p-2 lg:px-2 lg:pb-4">
             <DrawerItem
               label="Overview"
-              icon="🏠"
+              icon={House}
               active={activePage() === "overview"}
               onClick={() => handleNavigate("overview")}
               isOpen={isOpen}
             />
             <DrawerItem
               label="Confirmation"
-              icon="✓"
+              icon={Check}
               active={activePage() === "confirmation"}
               onClick={() => handleNavigate("confirmation")}
               isOpen={isOpen}
             />
             <DrawerItem
               label="Operation"
-              icon="📦"
+              icon={Package}
               active={activePage() === "operation"}
               onClick={() => handleNavigate("operation")}
               isOpen={isOpen}
             />
           </nav>
-          <div className="p-2 lg:px-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleToggle}
-              className="w-full"
-            >
-              {isOpen ? "Collapse" : "Expand"}
-            </Button>
+          <div className="p-2 lg:px-2 pb-4">
+            <SyncButton iconOnly={!isOpen} />
           </div>
         </aside>
       )}
@@ -145,19 +170,19 @@ export default function SidebarDrawer({ className }: SidebarDrawerProps = {}) {
             <div className="p-4 space-y-2">
               <DrawerItem
                 label="Overview"
-                icon="🏠"
+                icon={House}
                 active={activePage() === "overview"}
                 onClick={() => handleNavigate("overview")}
               />
               <DrawerItem
                 label="Confirmation"
-                icon="✓"
+                icon={Check}
                 active={activePage() === "confirmation"}
                 onClick={() => handleNavigate("confirmation")}
               />
               <DrawerItem
                 label="Operation"
-                icon="📦"
+                icon={Package}
                 active={activePage() === "operation"}
                 onClick={() => handleNavigate("operation")}
               />
@@ -171,13 +196,13 @@ export default function SidebarDrawer({ className }: SidebarDrawerProps = {}) {
 
 function DrawerItem({
   label,
-  icon,
+  icon: Icon,
   active,
   onClick,
   isOpen = true,
 }: {
   label: string;
-  icon: string;
+  icon: React.ElementType;
   active: boolean;
   onClick: () => void;
   isOpen?: boolean;
@@ -193,18 +218,18 @@ function DrawerItem({
         setTimeout(() => setIsPressed(false), 150);
       }}
       className={`
-        rounded-lg px-3 py-2 text-sm font-medium transition-all
+        rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150
         ${active
           ? "bg-primary text-primary-foreground"
-          : "text-foreground hover:bg-accent"
-        } ${isPressed ? "opacity-70 scale-[0.98]" : ""}
+          : "text-foreground hover:bg-surface-variant"}
+        ${isPressed ? "opacity-70 scale-[0.98]" : ""}
         ${!isOpen
           ? "flex flex-col items-center justify-center gap-1 px-2 py-3"
           : "flex flex-row items-center gap-3 px-3 py-2"}
       `}
     >
-      <span className="text-lg">{icon}</span>
-      {isOpen && <span>{label}</span>}
+      <Icon size={isOpen ? 20 : 24} weight="fill" />
+      {isOpen && <span className="text-label-medium">{label}</span>}
     </button>
   );
 }

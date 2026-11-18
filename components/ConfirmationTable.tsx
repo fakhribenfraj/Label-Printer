@@ -58,7 +58,6 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
         alert(err.error || "Failed to confirm order");
         return;
       }
-      // Remove from list optimistically
       setBusy((prev) => {
         const next = new Set(prev);
         next.delete(id);
@@ -76,15 +75,17 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
 
   if (filtered.length === 0) {
     return (
-      <div className="text-center py-12">
-        <p className="text-muted-foreground">No orders to confirm.</p>
+      <div className="flex flex-col items-center justify-center py-12 text-center">
+        <p className="text-body-large text-muted-foreground">
+          No orders to confirm.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
-      <div className="p-4 border-b flex flex-wrap gap-3 items-center">
+    <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm overflow-hidden">
+      <div className="p-4 border-b border-border flex flex-wrap gap-3 items-center">
         <div className="flex-1 min-w-[200px]">
           <input
             placeholder="Search ref, name, phone, address, city"
@@ -110,26 +111,26 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
         <TableHeader>
           <TableRow>
             <TableHead className="w-[40px]"></TableHead>
-            <TableHead>#</TableHead>
-            <TableHead>Customer</TableHead>
-            <TableHead>Phone</TableHead>
-            <TableHead>Address</TableHead>
-            <TableHead>Products</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
-            <TableHead className="text-right">Action</TableHead>
+            <TableHead className="text-label-medium uppercase tracking-wider">#</TableHead>
+            <TableHead className="text-label-medium uppercase tracking-wider">Customer</TableHead>
+            <TableHead className="text-label-medium uppercase tracking-wider">Phone</TableHead>
+            <TableHead className="text-label-medium uppercase tracking-wider">Address</TableHead>
+            <TableHead className="text-label-medium uppercase tracking-wider">Products</TableHead>
+            <TableHead className="text-right text-label-medium uppercase tracking-wider">Amount</TableHead>
+            <TableHead className="text-right text-label-medium uppercase tracking-wider">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {filtered.map((o) => (
-            <TableRow key={o.id}>
-              <TableCell className="w-[40px]">
+            <TableRow key={o.id} className="border-b border-border hover:bg-surface-variant transition-colors duration-150">
+              <TableCell className="w-[40px] p-3">
                 <input
                   type="checkbox"
-                  className="h-4 w-4"
+                  className="h-4 w-4 rounded border-input text-primary"
                   aria-label={`Select ${o.ref}`}
                 />
               </TableCell>
-              <TableCell>
+              <TableCell className="p-3">
                 <Link
                   href={`/orders/${o.id}`}
                   className="text-primary font-medium hover:underline"
@@ -137,17 +138,16 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
                   {o.ref}
                 </Link>
               </TableCell>
-              <TableCell className="font-medium">{o.name}</TableCell>
-              <TableCell>{o.phone}</TableCell>
-              <TableCell>{o.address}</TableCell>
-              <TableCell className="max-w-[200px] truncate">{o.products}</TableCell>
-              <TableCell className="text-right font-mono text-sm">{o.amount}</TableCell>
-              <TableCell className="text-right">
+              <TableCell className="p-3 font-medium">{o.name}</TableCell>
+              <TableCell className="p-3">{o.phone}</TableCell>
+              <TableCell className="p-3">{o.address}</TableCell>
+              <TableCell className="p-3 max-w-[200px] truncate">{o.products}</TableCell>
+              <TableCell className="p-3 text-right font-mono text-sm">{o.amount}</TableCell>
+              <TableCell className="p-3 text-right">
                 <Button
                   size="sm"
                   onClick={() => confirmOrder(o.id)}
                   disabled={busy.has(o.id) || o.status === "confirmed"}
-                  className={o.status === "confirmed" ? "opacity-50 pointer-events-none" : ""}
                 >
                   {busy.has(o.id) ? "Confirming…" : "Confirm"}
                 </Button>

@@ -55,10 +55,12 @@ export default async function ConfirmationPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Confirmation</h1>
-        <p className="text-muted-foreground">
-          Review orders before confirming. Confirmed orders move to Operation.
-        </p>
+        <div>
+          <h1 className="text-headline-large">Confirmation</h1>
+          <p className="text-body-large text-muted-foreground">
+            Review orders before confirming. Confirmed orders move to Operation.
+          </p>
+        </div>
       </div>
       <ConfirmationTable orders={list} />
     </div>

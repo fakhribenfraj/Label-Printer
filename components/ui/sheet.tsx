@@ -33,7 +33,7 @@ const SheetContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          "fixed z-50 grid w-full max-w-[80vw] translate-y-0 duration-300 data-[state=closed]:duration-200 border bg-background p-6 shadow-lg sm:rounded-lg",
+          "fixed z-50 grid w-full max-w-[80vw] translate-y-0 duration-300 data-[state=closed]:duration-200 border border-border bg-card text-card-foreground shadow-lg sm:rounded-lg",
           sideMap[side],
           className,
         )}

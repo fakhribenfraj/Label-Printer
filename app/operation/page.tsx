@@ -39,10 +39,12 @@ export default async function OperationPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Operation</h1>
-        <p className="text-muted-foreground">
-          Pick and pack products for confirmed orders.
-        </p>
+        <div>
+          <h1 className="text-headline-large">Operation</h1>
+          <p className="text-body-large text-muted-foreground">
+            Pick and pack products for confirmed orders.
+          </p>
+        </div>
       </div>
       <OperationCards orders={list} />
     </div>
