@@ -1,5 +1,5 @@
 declare module "bwip-js" {
-  export default function toSVG(opts: Record<string, unknown>): string;
+  export function toSVG(opts: Record<string, unknown>): string;
 }
 
 declare module "*.css" {

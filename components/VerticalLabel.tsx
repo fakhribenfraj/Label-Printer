@@ -1,4 +1,4 @@
-import bwip from "bwip-js";
+import { toSVG as bwip } from "bwip-js";
 import type { LabelData } from "../lib/label.ts";
 
 // rough text-fit: font size (pt) so `text` fits in `mm` on one line

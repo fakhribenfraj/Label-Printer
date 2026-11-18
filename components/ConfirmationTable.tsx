@@ -1,0 +1,161 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./ui/table";
+import { Button } from "./ui/button";
+
+interface ConfirmationOrder {
+  id: string;
+  ref: string | number;
+  status: string;
+  name: string;
+  phone: string;
+  address: string;
+  city: string;
+  products: string;
+  amount: string;
+  printed: boolean;
+  at: string;
+}
+
+interface ConfirmationTableProps {
+  orders: ConfirmationOrder[];
+}
+
+const ALLOWED_STATUSES = ["pending", "abandoned", "attempt", "rescheduled"];
+
+export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
+  const [busy, setBusy] = useState<Set<string>>(new Set());
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
+
+  const filtered = orders.filter((o) =>
+    (!status || o.status === status) &&
+    (!q ||
+      `${o.ref} ${o.name} ${o.phone} ${o.address} ${o.city}`
+        .toLowerCase()
+        .includes(q.toLowerCase())),
+  );
+
+  const confirmOrder = async (id: string) => {
+    setBusy((prev) => new Set([...prev, id]));
+    try {
+      const res = await fetch(`/api/orders/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "confirmed" }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || "Failed to confirm order");
+        return;
+      }
+      // Remove from list optimistically
+      setBusy((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    } catch {
+      setBusy((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      alert("Failed to confirm order");
+    }
+  };
+
+  if (filtered.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-muted-foreground">No orders to confirm.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
+      <div className="p-4 border-b flex flex-wrap gap-3 items-center">
+        <div className="flex-1 min-w-[200px]">
+          <input
+            placeholder="Search ref, name, phone, address, city"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            className="w-full px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          />
+        </div>
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          className="px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          <option value="all">All statuses</option>
+          {ALLOWED_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-[40px]"></TableHead>
+            <TableHead>#</TableHead>
+            <TableHead>Customer</TableHead>
+            <TableHead>Phone</TableHead>
+            <TableHead>Address</TableHead>
+            <TableHead>Products</TableHead>
+            <TableHead className="text-right">Amount</TableHead>
+            <TableHead className="text-right">Action</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {filtered.map((o) => (
+            <TableRow key={o.id}>
+              <TableCell className="w-[40px]">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4"
+                  aria-label={`Select ${o.ref}`}
+                />
+              </TableCell>
+              <TableCell>
+                <Link
+                  href={`/orders/${o.id}`}
+                  className="text-primary font-medium hover:underline"
+                >
+                  {o.ref}
+                </Link>
+              </TableCell>
+              <TableCell className="font-medium">{o.name}</TableCell>
+              <TableCell>{o.phone}</TableCell>
+              <TableCell>{o.address}</TableCell>
+              <TableCell className="max-w-[200px] truncate">{o.products}</TableCell>
+              <TableCell className="text-right font-mono text-sm">{o.amount}</TableCell>
+              <TableCell className="text-right">
+                <Button
+                  size="sm"
+                  onClick={() => confirmOrder(o.id)}
+                  disabled={busy.has(o.id) || o.status === "confirmed"}
+                  className={o.status === "confirmed" ? "opacity-50 pointer-events-none" : ""}
+                >
+                  {busy.has(o.id) ? "Confirming…" : "Confirm"}
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}

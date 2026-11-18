@@ -44,6 +44,16 @@ export interface ConvertyApiOrder {
   notes?: string | null;
 }
 
+// Order statuses allowed in the operator workflow.
+// Local-only status transitions are preserved across Converty syncs.
+export const ALLOWED_STATUSES = [
+  "abandoned",
+  "pending",
+  "attempt",
+  "rescheduled",
+  "confirmed",
+] as const;
+
 interface ConvertyOrdersResponse {
   count: number;
   data: ConvertyApiOrder[];
