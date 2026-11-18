@@ -52,6 +52,7 @@ export const ALLOWED_STATUSES = [
   "attempt",
   "rescheduled",
   "confirmed",
+  "uploaded",
 ] as const;
 
 interface ConvertyOrdersResponse {

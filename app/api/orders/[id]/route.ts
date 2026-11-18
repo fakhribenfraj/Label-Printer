@@ -9,6 +9,7 @@ import { ALLOWED_STATUSES } from "../../../../lib/converty.ts";
 const VALID_TRANSITIONS: Record<string, string[]> = {
   pending: ["confirmed"],
   confirmed: ["prepared"],
+  uploaded: ["prepared"],
 };
 
 export async function PATCH(
@@ -59,8 +60,8 @@ export async function PATCH(
     }
   }
 
-  // printed=true requires confirmed status
-  if (printed === true && existing.status !== "confirmed") {
+  // printed=true requires confirmed or uploaded status
+  if (printed === true && existing.status !== "confirmed" && existing.status !== "uploaded") {
     return NextResponse.json(
       {
         error: "Cannot mark as prepared without confirming first",

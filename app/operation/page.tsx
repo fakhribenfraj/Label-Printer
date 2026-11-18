@@ -8,6 +8,7 @@ interface OperationOrder {
   ref: string | number;
   name: string;
   products: string;
+  status: string;
   printed: boolean;
   at: string;
 }
@@ -18,8 +19,8 @@ export default async function OperationPage() {
 
   const list: OperationOrder[] = orders
     .filter((o) => {
-      // Show only confirmed orders that are not yet prepared (printed)
-      return o.status === "confirmed" && !o.printed;
+      // Show only confirmed or uploaded orders that are not yet prepared (printed)
+      return (o.status === "confirmed" || o.status === "uploaded") && !o.printed;
     })
     .sort((a, b) => Number(b.reference || 0) - Number(a.reference || 0))
     .map((o): OperationOrder => ({
@@ -32,6 +33,7 @@ export default async function OperationPage() {
             `${l.quantity}x ${l.product?.name || ""}`,
         )
         .join(", "),
+      status: o.status || "pending",
       printed: !!o.printed,
       at: o.createdAt,
     }));
