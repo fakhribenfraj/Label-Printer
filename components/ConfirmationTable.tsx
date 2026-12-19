@@ -78,16 +78,16 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
         </select>
       </div>
       <Table>
-        <TableHeader>
+        <TableHeader className="sticky top-0 z-10 border-b bg-surface-variant/50 backdrop-blur">
           <TableRow>
-            <TableHead className="w-[40px]"></TableHead>
-            <TableHead className="text-label-medium uppercase tracking-wider">#</TableHead>
-            <TableHead className="text-label-medium uppercase tracking-wider">Customer</TableHead>
-            <TableHead className="text-label-medium uppercase tracking-wider">Phone</TableHead>
-            <TableHead className="text-label-medium uppercase tracking-wider">Address</TableHead>
-            <TableHead className="text-label-medium uppercase tracking-wider">Products</TableHead>
-            <TableHead className="text-left text-label-medium uppercase tracking-wider">Status</TableHead>
-            <TableHead className="text-right text-label-medium uppercase tracking-wider">Amount</TableHead>
+            <TableHead className="w-[40px] p-3"></TableHead>
+            <TableHead className="p-3 text-label-medium uppercase tracking-wider">#</TableHead>
+            <TableHead className="p-3 text-label-medium uppercase tracking-wider">Customer</TableHead>
+            <TableHead className="p-3 text-label-medium uppercase tracking-wider">Phone</TableHead>
+            <TableHead className="p-3 text-label-medium uppercase tracking-wider">Address</TableHead>
+            <TableHead className="p-3 text-label-medium uppercase tracking-wider">Products</TableHead>
+            <TableHead className="p-3 text-left text-label-medium uppercase tracking-wider">Status</TableHead>
+            <TableHead className="p-3 text-right text-label-medium uppercase tracking-wider">Amount</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
