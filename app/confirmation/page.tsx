@@ -24,8 +24,8 @@ export default async function ConfirmationPage() {
   const list: ConfirmationOrder[] = orders
     .filter((o) => {
       const status = o.status || "pending";
-      // Show only non-confirmed, non-prepared, non-uploaded orders
-      return status !== "confirmed" && status !== "prepared" && status !== "uploaded";
+      // Show only pending, rescheduled, attempt, and abandoned orders
+      return ["pending", "rescheduled", "attempt", "abandoned"].includes(status);
     })
     .sort((a, b) => Number(b.reference || 0) - Number(a.reference || 0))
     .map((o): ConfirmationOrder => ({
@@ -59,6 +59,9 @@ export default async function ConfirmationPage() {
           <h1 className="text-headline-large">Confirmation</h1>
           <p className="text-body-large text-muted-foreground">
             Review orders before confirming. Confirmed orders move to Operation.
+          </p>
+          <p className="text-body-medium text-muted-foreground">
+            {list.length} order{list.length !== 1 ? "s" : ""} to confirm
           </p>
         </div>
       </div>

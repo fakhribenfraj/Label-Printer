@@ -10,7 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from "./ui/table";
-import { Button } from "./ui/button";
 
 interface ConfirmationOrder {
   id: string;
@@ -33,7 +32,6 @@ interface ConfirmationTableProps {
 const ALLOWED_STATUSES = ["pending", "abandoned", "attempt", "rescheduled"];
 
 export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
-  const [busy, setBusy] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
 
@@ -44,34 +42,6 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
         .toLowerCase()
         .includes(q.toLowerCase())),
   );
-
-  const confirmOrder = async (id: string) => {
-    setBusy((prev) => new Set([...prev, id]));
-    try {
-      const res = await fetch(`/api/orders/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "confirmed" }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        alert(err.error || "Failed to confirm order");
-        return;
-      }
-      setBusy((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-    } catch {
-      setBusy((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-      alert("Failed to confirm order");
-    }
-  };
 
   if (filtered.length === 0) {
     return (
@@ -116,8 +86,8 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
             <TableHead className="text-label-medium uppercase tracking-wider">Phone</TableHead>
             <TableHead className="text-label-medium uppercase tracking-wider">Address</TableHead>
             <TableHead className="text-label-medium uppercase tracking-wider">Products</TableHead>
+            <TableHead className="text-left text-label-medium uppercase tracking-wider">Status</TableHead>
             <TableHead className="text-right text-label-medium uppercase tracking-wider">Amount</TableHead>
-            <TableHead className="text-right text-label-medium uppercase tracking-wider">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -142,16 +112,8 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
               <TableCell className="p-3">{o.phone}</TableCell>
               <TableCell className="p-3">{o.address}</TableCell>
               <TableCell className="p-3 max-w-[200px] truncate">{o.products}</TableCell>
+              <TableCell className="p-3 text-left capitalize">{o.status}</TableCell>
               <TableCell className="p-3 text-right font-mono text-sm">{o.amount}</TableCell>
-              <TableCell className="p-3 text-right">
-                <Button
-                  size="sm"
-                  onClick={() => confirmOrder(o.id)}
-                  disabled={busy.has(o.id) || o.status === "confirmed"}
-                >
-                  {busy.has(o.id) ? "Confirming…" : "Confirm"}
-                </Button>
-              </TableCell>
             </TableRow>
           ))}
         </TableBody>

@@ -172,6 +172,34 @@ export async function syncOrders(maxPages = 5) {
     }
     page++;
   }
+
+  // Abandoned orders are only returned when requested explicitly
+  let abandonedPage = 1,
+    abandonedTotal = Infinity;
+  while (abandonedPage <= maxPages && (abandonedPage - 1) * 200 < abandonedTotal) {
+    const res = (await api(
+      `/api/v1/orders?page=${abandonedPage}&limit=200&abandoned=true`,
+    )) as ConvertyOrdersResponse;
+    abandonedTotal = res.count;
+    for (const o of res.data) {
+      const cached = existing[o._id];
+      const merged: ConvertyApiOrder = { ...o };
+      if (cached) {
+        for (const field of LOCAL_ONLY_FIELDS) {
+          const value = (cached as any)[field];
+          if (value !== undefined && value !== null) {
+            (merged as any)[field] = value;
+          }
+        }
+      }
+      if (!merged.deliveryHandoverDate) {
+        merged.deliveryHandoverDate = today;
+      }
+      byId[o._id] = merged;
+    }
+    abandonedPage++;
+  }
+
   await save("orders", byId);
   await save("meta", { syncedAt: Date.now() });
   return Object.keys(byId).length;
