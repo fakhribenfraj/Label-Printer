@@ -8,6 +8,8 @@ interface OperationOrder {
   ref: string | number;
   name: string;
   products: string;
+  cartItems: Array<{ quantity: number; name: string; options: string }>;
+  notes: string;
   status: string;
   printed: boolean;
   at: string;
@@ -27,6 +29,15 @@ export default async function OperationPage() {
       id: o._id,
       ref: o.reference,
       name: o.customer?.name || "",
+      notes: o.customer?.note || o.notes || "",
+      cartItems: (o.cart || []).map((l: any) => ({
+        quantity: l.quantity,
+        name: l.product?.name || "",
+        options: (l.selectedOptionsPerItem || [])
+          .flat()
+          .filter(Boolean)
+          .join(", "),
+      })),
       products: (o.cart || [])
         .map(
           (l: any) =>

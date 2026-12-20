@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "./ui/card";
 import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
 import { templates, defaultTemplate } from "../lib/templates/index.tsx";
 import {
   Table,
@@ -25,6 +26,8 @@ interface OperationOrder {
   ref: string | number;
   name: string;
   products: string;
+  cartItems: Array<{ quantity: number; name: string; options: string }>;
+  notes: string;
   status: string;
   printed: boolean;
   at: string;
@@ -50,9 +53,12 @@ export default function OperationCards({ orders }: OperationCardsProps) {
     localStorage.setItem("operation-view", view);
   }, [view]);
 
-  const filtered = orders.filter((o) =>
-    !q ||
-      `${o.ref} ${o.name} ${o.products}`.toLowerCase().includes(q.toLowerCase()),
+  const filtered = orders.filter(
+    (o) =>
+      !q ||
+      `${o.ref} ${o.name} ${o.products}`
+        .toLowerCase()
+        .includes(q.toLowerCase()),
   );
 
   const [sel, setSel] = useState<Set<string>>(new Set());
@@ -98,14 +104,6 @@ export default function OperationCards({ orders }: OperationCardsProps) {
     }
   };
 
-  if (filtered.length === 0) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-muted-foreground">No orders to prepare.</p>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
       <div className="p-4 border-b flex flex-wrap gap-3 items-center">
@@ -145,11 +143,7 @@ export default function OperationCards({ orders }: OperationCardsProps) {
               type="checkbox"
               checked={allOn}
               onChange={() =>
-                setSel(
-                  allOn
-                    ? new Set()
-                    : new Set(filtered.map((o) => o.id)),
-                )
+                setSel(allOn ? new Set() : new Set(filtered.map((o) => o.id)))
               }
               aria-label="Select all"
               className="h-4 w-4 rounded border-input text-primary"
@@ -180,7 +174,11 @@ export default function OperationCards({ orders }: OperationCardsProps) {
         </Button>
       </div>
 
-      {view === "table" ? (
+      {filtered.length === 0 ? (
+        <div className="text-center py-12">
+          <p className="text-muted-foreground">No orders to prepare.</p>
+        </div>
+      ) : view === "table" ? (
         <Table className="w-full text-sm">
           <TableHeader>
             <TableRow>
@@ -190,21 +188,31 @@ export default function OperationCards({ orders }: OperationCardsProps) {
                   checked={allOn}
                   onChange={() =>
                     setSel(
-                      allOn
-                        ? new Set()
-                        : new Set(filtered.map((o) => o.id)),
+                      allOn ? new Set() : new Set(filtered.map((o) => o.id)),
                     )
                   }
                   aria-label="Select all"
                   className="h-4 w-4 rounded border-input text-primary"
                 />
               </TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">#</TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">Customer</TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">Products</TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">Status</TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">Prepared</TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">Actions</TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                #
+              </TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                Customer
+              </TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                Products
+              </TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                Status
+              </TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                Prepared
+              </TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -230,7 +238,9 @@ export default function OperationCards({ orders }: OperationCardsProps) {
                     Order #{o.ref}
                   </Link>
                 </TableCell>
-                <TableCell className="p-3 font-medium">{o.name || "—"}</TableCell>
+                <TableCell className="p-3 font-medium">
+                  {o.name || "—"}
+                </TableCell>
                 <TableCell className="p-3">{o.products}</TableCell>
                 <TableCell className="p-3">{o.status}</TableCell>
                 <TableCell className="p-3">
@@ -271,46 +281,42 @@ export default function OperationCards({ orders }: OperationCardsProps) {
               className="border-[1px] bg-card text-card-foreground shadow-sm overflow-hidden"
             >
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-bold">{o.name}</CardTitle>
-                <Link
-                  href={`/orders/${o.id}`}
-                  className="text-sm text-primary hover:underline"
-                >
-                  Order #{o.ref}
-                </Link>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-start gap-2">
-                  <span className="text-sm text-muted-foreground">
-                    Products to prepare:
-                  </span>
-                  <span className="text-sm font-medium max-w-none">
-                    {o.products}
-                  </span>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start  gap-2">
+                    <input
+                      type="checkbox"
+                      checked={sel.has(o.id)}
+                      onChange={() => toggle(o.id)}
+                      className="h-4 w-4 rounded border-input text-primary shrink-0"
+                      aria-label={`Select ${o.ref}`}
+                    />
+                    <Link
+                      href={`/orders/${o.id}`}
+                      className="text-sm text-primary hover:underline"
+                    >
+                      Order #{o.ref}
+                    </Link>
+                  </div>
+                  <Badge variant={o.printed ? "default" : "destructive"}>
+                    {o.printed ? "Prepared" : "Not prepared"}
+                  </Badge>
                 </div>
+                <CardTitle className="text-lg font-bold">{o.name}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <div className="space-y-1">
+                  {o.cartItems.map((item, i) => (
+                    <div key={i} className="text-sm font-medium">
+                      {item.quantity}x
+                      {item.options ? ` (${item.options}) ` : " "}
+                      {item.name}
+                    </div>
+                  ))}
+                </div>
+                {o.notes && (
+                  <div className="text-sm text-muted-foreground">{o.notes}</div>
+                )}
               </CardContent>
-              <CardFooter className="flex gap-2 items-center">
-                <input
-                  type="checkbox"
-                  checked={sel.has(o.id)}
-                  onChange={() => toggle(o.id)}
-                  className="h-4 w-4 rounded border-input text-primary shrink-0"
-                  aria-label={`Select ${o.ref}`}
-                />
-                <Button
-                  onClick={() => markPrepared(o.id)}
-                  disabled={busy.has(o.id) || o.printed}
-                  className="flex-1"
-                >
-                  {busy.has(o.id) ? "Marking…" : "Mark Prepared"}
-                </Button>
-                <a
-                  href={`/print?t=vertical&id=${o.id}`}
-                  className="flex-1 px-4 py-2 rounded-md border bg-transparent hover:bg-accent text-sm font-medium transition-colors text-center"
-                >
-                  Print label
-                </a>
-              </CardFooter>
             </Card>
           ))}
         </div>
