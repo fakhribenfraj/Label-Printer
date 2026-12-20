@@ -1,31 +1,58 @@
 "use client";
 
-import { List, Bell } from "@phosphor-icons/react";
+import { useState } from "react";
+
+import { List, Bell, RotateCcw } from "lucide-react";
 import { Button } from "./ui/button";
 import { useDrawer } from "./DrawerProvider";
 
-export default function ShellHeader({ className }: { className?: string } = {}) {
+export default function ShellHeader({
+  className,
+}: { className?: string } = {}) {
   const { isOpen, onToggle } = useDrawer();
+  const [syncing, setSyncing] = useState(false);
+
+  async function sync() {
+    setSyncing(true);
+    try {
+      await fetch("/api/sync", { method: "POST" });
+    } finally {
+      setSyncing(false);
+    }
+  }
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-[60] flex items-center justify-between px-4 py-3 bg-background border-b border-border ${className ?? ""}`}
     >
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={onToggle}
-        aria-label={isOpen ? "Close navigation" : "Open navigation"}
-      >
-        <List size={20} weight="fill" />
-      </Button>
-      <div className="flex items-center gap-2">
-        <img src="/icon.png" alt="Converty" width={24} height={24} />
-        <span className="text-lg font-bold tracking-tight">Converty</span>
+      <div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onToggle}
+          aria-label={isOpen ? "Close navigation" : "Open navigation"}
+        >
+          <List size={20} />
+        </Button>
+        <div className="flex items-center gap-2">
+          <img src="/icon.png" alt="Converty" width={24} height={24} />
+          <span className="text-lg font-bold tracking-tight">Converty</span>
+        </div>
       </div>
-      <Button variant="ghost" size="sm" aria-label="Notifications">
-        <Bell size={20} weight="fill" />
-      </Button>
+      <div>
+        <Button variant="ghost" size="sm" aria-label="Notifications">
+          <Bell size={20} />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={sync}
+          disabled={syncing}
+          aria-label={syncing ? "Syncing…" : "Sync orders"}
+        >
+          <RotateCcw size={20} className={syncing ? "animate-spin" : ""} />
+        </Button>
+      </div>
     </header>
   );
 }
