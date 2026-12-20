@@ -282,4 +282,10 @@ body {
     background: none !important;
     box-shadow: none !important;
   }
+  /* Force CSS backgrounds (black band, black badges, black cash header) to
+     print even when "background graphics" is unchecked in the print dialog. */
+  .band, .b.k, .cash h4 {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }
