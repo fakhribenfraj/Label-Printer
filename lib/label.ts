@@ -102,7 +102,7 @@ export function toLabel(o: ConvertyOrder, store: Store | null | undefined): Labe
   const due = Math.max(0, (t.totalPrice || 0) - (paidOnline ? o.paidAmount || 0 : 0));
   const contact = store?.contactInfo || {};
   return {
-    code: o.barcode || `ORD-${o.reference}`,
+    code: o.barcode || String(o.reference || ""),
     reference: o.reference,
     date: new Date(o.createdAt).toLocaleString("fr-TN", { dateStyle: "short", timeStyle: "short" }),
     origin: (process.env.ORIGIN_CITY || "").toUpperCase(),
