@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { CheckCircle, Circle } from "lucide-react";
-import { templates, defaultTemplate } from "../lib/templates/index.tsx";
+import { defaultTemplate } from "../lib/templates/index.tsx";
 import {
   Table,
   TableBody,
@@ -58,7 +58,6 @@ export default function OperationCards({ orders }: OperationCardsProps) {
   );
 
   const [sel, setSel] = useState<Set<string>>(new Set());
-  const [tpl, setTpl] = useState(defaultTemplate);
 
   const DOUBLE_TAP_THRESHOLD = 300;
   const [prepared, setPrepared] = useState<Record<string, boolean>>(() => {
@@ -80,7 +79,10 @@ export default function OperationCards({ orders }: OperationCardsProps) {
   const allOn = filtered.length > 0 && filtered.every((o) => sel.has(o.id));
 
   const print = () =>
-    window.open(`/print?t=${tpl}&ids=${[...sel].join(",")}`, "_blank");
+    window.open(
+      `/print?t=${defaultTemplate}&ids=${[...sel].join(",")}`,
+      "_blank",
+    );
 
   const markPrepared = async (id: string) => {
     setBusy((prev) => new Set([...prev, id]));
@@ -151,8 +153,59 @@ export default function OperationCards({ orders }: OperationCardsProps) {
     }
   };
 
+  const markAllPrepared = async () => {
+    const ids = [...sel];
+    setBusy((prev) => new Set([...prev, ...ids]));
+    try {
+      await Promise.all(
+        ids.map((id) =>
+          fetch(`/api/orders/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prepared: true }),
+          }),
+        ),
+      );
+      setSel(new Set());
+    } catch {
+      alert("Failed to mark selected orders as prepared");
+    } finally {
+      setBusy((prev) => {
+        const next = new Set(prev);
+        ids.forEach((id) => next.delete(id));
+        return next;
+      });
+    }
+  };
+
+  const markAllUnprepared = async () => {
+    const ids = [...sel];
+    setBusy((prev) => new Set([...prev, ...ids]));
+    try {
+      await Promise.all(
+        ids.map((id) =>
+          fetch(`/api/orders/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prepared: false }),
+          }),
+        ),
+      );
+      setSel(new Set());
+    } catch {
+      alert("Failed to mark selected orders as unprepared");
+    } finally {
+      setBusy((prev) => {
+        const next = new Set(prev);
+        ids.forEach((id) => next.delete(id));
+        return next;
+      });
+    }
+  };
+
   return (
     <div className="space-y-4">
+      {/* Toolbar: Search group + View toggle group */}
       <div className="p-4 border-b flex flex-wrap gap-3 items-center">
         <div className="flex-1 min-w-[200px]">
           <input
@@ -200,26 +253,32 @@ export default function OperationCards({ orders }: OperationCardsProps) {
             </span>
           </div>
         )}
-        <div className="flex items-center gap-1 border border-input rounded-md overflow-hidden">
-          <select
-            value={tpl}
-            onChange={(e) => setTpl(e.target.value)}
-            className="w-full px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            {Object.keys(templates).map((id) => {
-              const t = templates[id];
-              return (
-                <option key={id} value={id}>
-                  {t.name}
-                </option>
-              );
-            })}
-          </select>
-        </div>
-        <Button onClick={print} disabled={!sel.size} size="sm">
-          Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
-        </Button>
       </div>
+
+      {/* Actions group (visible only when ≥1 item selected) */}
+      {sel.size > 0 && (
+        <div className="p-4 border-b flex items-center gap-3">
+          <Button onClick={print} size="sm">
+            Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
+          </Button>
+          <Button
+            onClick={markAllPrepared}
+            variant="default"
+            size="sm"
+            disabled={busy.size > 0}
+          >
+            {busy.size > 0 ? "Marking…" : "Mark prepared"}
+          </Button>
+          <Button
+            onClick={markAllUnprepared}
+            variant="outline"
+            size="sm"
+            disabled={busy.size > 0}
+          >
+            {busy.size > 0 ? "Marking…" : "Mark unprepared"}
+          </Button>
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <div className="text-center py-12">

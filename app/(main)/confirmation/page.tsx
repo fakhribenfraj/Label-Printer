@@ -1,5 +1,5 @@
-import { load } from "../../lib/store.ts";
-import ConfirmationTable from "../../components/ConfirmationTable.tsx";
+import { load } from "../../../lib/store.ts";
+import ConfirmationTable from "../../../components/ConfirmationTable.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -25,32 +25,34 @@ export default async function ConfirmationPage() {
     .filter((o) => {
       const status = o.status || "pending";
       // Show only pending, rescheduled, attempt, and abandoned orders
-      return ["pending", "rescheduled", "attempt", "abandoned"].includes(status);
+      return ["pending", "rescheduled", "attempt", "abandoned"].includes(
+        status,
+      );
     })
     .sort((a, b) => Number(b.reference || 0) - Number(a.reference || 0))
-    .map((o): ConfirmationOrder => ({
-      id: o._id,
-      ref: o.reference,
-      status: o.status || "pending",
-      name: o.customer?.name || "",
-      phone: o.customer?.phone || "",
-      address: o.customer?.address || "",
-      city: o.customer?.city || "",
-      products: (o.cart || [])
-        .map(
-          (l: any) =>
-            `${l.quantity}x ${l.product?.name || ""}`,
-        )
-        .join(", "),
-      amount: o.total?.totalPrice != null
-        ? new Intl.NumberFormat("fr-TN", {
-            style: "currency",
-            currency: o.currencyCode || "TND",
-          }).format(o.total.totalPrice)
-        : "",
-      printed: !!o.printed,
-      at: o.createdAt,
-    }));
+    .map(
+      (o): ConfirmationOrder => ({
+        id: o._id,
+        ref: o.reference,
+        status: o.status || "pending",
+        name: o.customer?.name || "",
+        phone: o.customer?.phone || "",
+        address: o.customer?.address || "",
+        city: o.customer?.city || "",
+        products: (o.cart || [])
+          .map((l: any) => `${l.quantity}x ${l.product?.name || ""}`)
+          .join(", "),
+        amount:
+          o.total?.totalPrice != null
+            ? new Intl.NumberFormat("fr-TN", {
+                style: "currency",
+                currency: o.currencyCode || "TND",
+              }).format(o.total.totalPrice)
+            : "",
+        printed: !!o.printed,
+        at: o.createdAt,
+      }),
+    );
 
   return (
     <div className="space-y-6">

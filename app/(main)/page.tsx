@@ -1,6 +1,6 @@
-import { load } from "../lib/store.ts";
-import type { ConvertyApiOrder } from "../lib/converty.ts";
-import SyncButton from "../components/SyncButton";
+import { load } from "../../lib/store.ts";
+import type { ConvertyApiOrder } from "../../lib/converty.ts";
+import SyncButton from "../../components/SyncButton.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -66,9 +66,15 @@ export default async function Home() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
-                <th className="text-left p-3 text-label-medium uppercase tracking-wider">#</th>
-                <th className="text-left p-3 text-label-medium uppercase tracking-wider">Customer</th>
-                <th className="text-left p-3 text-label-medium uppercase tracking-wider">Status</th>
+                <th className="text-left p-3 text-label-medium uppercase tracking-wider">
+                  #
+                </th>
+                <th className="text-left p-3 text-label-medium uppercase tracking-wider">
+                  Customer
+                </th>
+                <th className="text-left p-3 text-label-medium uppercase tracking-wider">
+                  Status
+                </th>
               </tr>
             </thead>
             <tbody>
