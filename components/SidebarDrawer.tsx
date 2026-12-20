@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, House, Package, CaretLeft } from "@phosphor-icons/react";
+import { Check, ChevronLeft, Home, Package } from "lucide-react";
 import { Button } from "./ui/button";
 import SyncButton from "./SyncButton";
 import { useDrawer } from "./DrawerProvider";
@@ -67,13 +67,13 @@ export default function SidebarDrawer({ className }: SidebarDrawerProps = {}) {
               aria-label="Close navigation"
               className="w-8 h-8 px-0"
             >
-              <CaretLeft size={16} weight="fill" />
+              <ChevronLeft size={16} />
             </Button>
           </div>
           <nav className="flex-1 flex flex-col gap-1 p-2 px-2 pb-4">
             <DrawerItem
               label="Overview"
-              icon={House}
+              icon={Home}
               active={activePage() === "overview"}
               onClick={() => handleNavigate("overview")}
             />
@@ -112,7 +112,7 @@ export default function SidebarDrawer({ className }: SidebarDrawerProps = {}) {
       <nav className="flex-1 flex flex-col gap-1 p-2 lg:px-2 lg:pb-4">
         <DrawerItem
           label="Overview"
-          icon={House}
+          icon={Home}
           active={activePage() === "overview"}
           onClick={() => handleNavigate("overview")}
           isOpen={isOpen}
@@ -177,7 +177,7 @@ function DrawerItem({
         }
       `}
     >
-      <Icon size={isOpen ? 20 : 24} weight="fill" />
+      <Icon size={isOpen ? 20 : 24} />
       {isOpen && <span className="text-label-medium">{label}</span>}
     </button>
   );

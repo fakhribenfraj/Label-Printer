@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "./ui/button";
-import { ArrowsClockwise } from "@phosphor-icons/react";
+import { RotateCcw } from "lucide-react";
 
 interface SyncButtonProps {
   iconOnly?: boolean;
@@ -40,7 +40,7 @@ export default function SyncButton({ iconOnly = false }: SyncButtonProps) {
         aria-label="Sync orders"
       >
         {iconOnly ? (
-          <ArrowsClockwise size={18} weight="fill" />
+          <RotateCcw size={18} />
         ) : busy ? (
           "Syncing…"
         ) : (
