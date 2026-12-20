@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "./ui/card";
 import { Button } from "./ui/button";
+import { templates, defaultTemplate } from "../lib/templates/index.tsx";
 import {
   Table,
   TableBody,
@@ -53,6 +54,21 @@ export default function OperationCards({ orders }: OperationCardsProps) {
     !q ||
       `${o.ref} ${o.name} ${o.products}`.toLowerCase().includes(q.toLowerCase()),
   );
+
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [tpl, setTpl] = useState(defaultTemplate);
+
+  const toggle = (id: string) =>
+    setSel((s) => {
+      const n = new Set(s);
+      n.has(id) ? n.delete(id) : n.add(id);
+      return n;
+    });
+
+  const allOn = filtered.length > 0 && filtered.every((o) => sel.has(o.id));
+
+  const print = () =>
+    window.open(`/print?t=${tpl}&ids=${[...sel].join(",")}`, "_blank");
 
   const markPrepared = async (id: string) => {
     setBusy((prev) => new Set([...prev, id]));
@@ -123,12 +139,66 @@ export default function OperationCards({ orders }: OperationCardsProps) {
             Cards
           </button>
         </div>
+        {filtered.length > 0 && (
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={allOn}
+              onChange={() =>
+                setSel(
+                  allOn
+                    ? new Set()
+                    : new Set(filtered.map((o) => o.id)),
+                )
+              }
+              aria-label="Select all"
+              className="h-4 w-4 rounded border-input text-primary"
+            />
+            <span className="text-label-medium text-muted-foreground">
+              Select all
+            </span>
+          </div>
+        )}
+        <div className="flex items-center gap-1 border border-input rounded-md overflow-hidden">
+          <select
+            value={tpl}
+            onChange={(e) => setTpl(e.target.value)}
+            className="w-full px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            {Object.keys(templates).map((id) => {
+              const t = templates[id];
+              return (
+                <option key={id} value={id}>
+                  {t.name}
+                </option>
+              );
+            })}
+          </select>
+        </div>
+        <Button onClick={print} disabled={!sel.size} size="sm">
+          Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
+        </Button>
       </div>
 
       {view === "table" ? (
         <Table className="w-full text-sm">
           <TableHeader>
             <TableRow>
+              <TableHead className="w-[40px] p-3">
+                <input
+                  type="checkbox"
+                  checked={allOn}
+                  onChange={() =>
+                    setSel(
+                      allOn
+                        ? new Set()
+                        : new Set(filtered.map((o) => o.id)),
+                    )
+                  }
+                  aria-label="Select all"
+                  className="h-4 w-4 rounded border-input text-primary"
+                />
+              </TableHead>
               <TableHead className="p-3 text-label-medium uppercase tracking-wider">#</TableHead>
               <TableHead className="p-3 text-label-medium uppercase tracking-wider">Customer</TableHead>
               <TableHead className="p-3 text-label-medium uppercase tracking-wider">Products</TableHead>
@@ -143,6 +213,15 @@ export default function OperationCards({ orders }: OperationCardsProps) {
                 key={o.id}
                 className="border-b border-border hover:bg-surface-variant transition-colors duration-150"
               >
+                <TableCell className="w-[40px] p-3">
+                  <input
+                    type="checkbox"
+                    checked={sel.has(o.id)}
+                    onChange={() => toggle(o.id)}
+                    className="h-4 w-4 rounded border-input text-primary"
+                    aria-label={`Select ${o.ref}`}
+                  />
+                </TableCell>
                 <TableCell className="p-3">
                   <Link
                     href={`/orders/${o.id}`}
@@ -210,7 +289,14 @@ export default function OperationCards({ orders }: OperationCardsProps) {
                   </span>
                 </div>
               </CardContent>
-              <CardFooter className="flex gap-2">
+              <CardFooter className="flex gap-2 items-center">
+                <input
+                  type="checkbox"
+                  checked={sel.has(o.id)}
+                  onChange={() => toggle(o.id)}
+                  className="h-4 w-4 rounded border-input text-primary shrink-0"
+                  aria-label={`Select ${o.ref}`}
+                />
                 <Button
                   onClick={() => markPrepared(o.id)}
                   disabled={busy.has(o.id) || o.printed}
