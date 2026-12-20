@@ -1,16 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
+import { CheckCircle, Circle } from "lucide-react";
 import { templates, defaultTemplate } from "../lib/templates/index.tsx";
 import {
   Table,
@@ -30,6 +25,7 @@ interface OperationOrder {
   notes: string;
   status: string;
   printed: boolean;
+  prepared: boolean;
   at: string;
 }
 
@@ -63,6 +59,16 @@ export default function OperationCards({ orders }: OperationCardsProps) {
 
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [tpl, setTpl] = useState(defaultTemplate);
+
+  const DOUBLE_TAP_THRESHOLD = 300;
+  const [prepared, setPrepared] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    orders.forEach((o) => {
+      initial[o.id] = o.prepared;
+    });
+    return initial;
+  });
+  const lastTap = useRef<Map<string, number>>(new Map());
 
   const toggle = (id: string) =>
     setSel((s) => {
@@ -101,6 +107,47 @@ export default function OperationCards({ orders }: OperationCardsProps) {
         return next;
       });
       alert("Failed to mark as prepared");
+    }
+  };
+
+  const handleCardClick = (id: string) => {
+    const now = Date.now();
+    const last = lastTap.current.get(id) ?? 0;
+    if (now - last < DOUBLE_TAP_THRESHOLD) {
+      lastTap.current.delete(id);
+      togglePrepared(id);
+    } else {
+      lastTap.current.set(id, now);
+      setTimeout(() => lastTap.current.delete(id), DOUBLE_TAP_THRESHOLD);
+    }
+  };
+
+  const togglePrepared = async (id: string) => {
+    const order = orders.find((o) => o.id === id);
+    if (!order) return;
+    const current = prepared[id] ?? order.prepared;
+    const next = !current;
+
+    // Optimistic update
+    setPrepared((prev) => ({ ...prev, [id]: next }));
+
+    try {
+      const res = await fetch(`/api/orders/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prepared: next }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        // Revert optimistic update
+        setPrepared((prev) => ({ ...prev, [id]: order.prepared }));
+        alert(err.error || "Failed to update prepared state");
+        return;
+      }
+    } catch {
+      // Revert optimistic update
+      setPrepared((prev) => ({ ...prev, [id]: order.prepared }));
+      alert("Failed to update prepared state");
     }
   };
 
@@ -245,7 +292,7 @@ export default function OperationCards({ orders }: OperationCardsProps) {
                 <TableCell className="p-3">{o.status}</TableCell>
                 <TableCell className="p-3">
                   <span
-                    className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                    className={`inline-block px-2 py-0.5 rounded text-[24px] font-semibold border ${
                       o.printed
                         ? "bg-green-100 text-green-700 border-green-200"
                         : "bg-red-100 text-red-700 border-red-200"
@@ -275,50 +322,74 @@ export default function OperationCards({ orders }: OperationCardsProps) {
         </Table>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((o) => (
-            <Card
-              key={o.id}
-              className="border-[1px] bg-card text-card-foreground shadow-sm overflow-hidden"
-            >
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-start  gap-2">
-                    <input
-                      type="checkbox"
-                      checked={sel.has(o.id)}
-                      onChange={() => toggle(o.id)}
-                      className="h-4 w-4 rounded border-input text-primary shrink-0"
-                      aria-label={`Select ${o.ref}`}
-                    />
-                    <Link
-                      href={`/orders/${o.id}`}
-                      className="text-sm text-primary hover:underline"
-                    >
-                      Order #{o.ref}
-                    </Link>
-                  </div>
-                  <Badge variant={o.printed ? "default" : "destructive"}>
-                    {o.printed ? "Prepared" : "Not prepared"}
-                  </Badge>
-                </div>
-                <CardTitle className="text-lg font-bold">{o.name}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <div className="space-y-1">
-                  {o.cartItems.map((item, i) => (
-                    <div key={i} className="text-sm font-medium">
-                      {item.quantity}x
-                      {item.options ? ` (${item.options}) ` : " "}
-                      {item.name}
+          {filtered.map((o) => {
+            const orderPrepared = prepared[o.id] ?? o.prepared;
+            return (
+              <Card
+                key={o.id}
+                className="border-[1px] bg-card text-card-foreground shadow-sm overflow-hidden"
+                onClick={() => handleCardClick(o.id)}
+                style={{ touchAction: "manipulation" }}
+              >
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start  gap-2">
+                      <input
+                        type="checkbox"
+                        checked={sel.has(o.id)}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          toggle(o.id);
+                        }}
+                        className="h-4 w-4 rounded border-input text-primary shrink-0"
+                        aria-label={`Select ${o.ref}`}
+                      />
+                      <Link
+                        href={`/orders/${o.id}`}
+                        className="text-sm text-primary hover:underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Order #{o.ref}
+                      </Link>
                     </div>
-                  ))}
-                </div>
-                {o.notes && (
-                  <div className="text-sm text-muted-foreground">{o.notes}</div>
-                )}
-              </CardContent>
-            </Card>
-          ))}
+                    <Badge
+                      variant={orderPrepared ? "default" : "destructive"}
+                      className={
+                        orderPrepared
+                          ? "bg-green-100 text-green-700 border-green-200"
+                          : undefined
+                      }
+                      aria-label={orderPrepared ? "Prepared" : "Not prepared"}
+                      title={orderPrepared ? "Prepared" : "Not prepared"}
+                    >
+                      {orderPrepared ? (
+                        <CheckCircle size={16} />
+                      ) : (
+                        <Circle size={16} />
+                      )}
+                    </Badge>
+                  </div>
+                  <CardTitle className="text-lg font-bold">{o.name}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div className="space-y-1">
+                    {o.cartItems.map((item, i) => (
+                      <div key={i} className="font-medium">
+                        {item.quantity}x
+                        {item.options ? ` (${item.options}) ` : " "}
+                        {item.name}
+                      </div>
+                    ))}
+                  </div>
+                  {o.notes && (
+                    <div className="text-sm text-muted-foreground">
+                      {o.notes}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>

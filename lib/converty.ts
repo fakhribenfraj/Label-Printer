@@ -31,6 +31,7 @@ export interface ConvertyApiOrder {
   createdAt: string;
   status?: string | null;
   printed?: boolean | null;
+  prepared?: boolean | null;
   currencyCode?: string | null;
   barcode?: string | null;
   isOnline?: boolean | null;
@@ -206,7 +207,7 @@ export async function syncOrders(maxPages = 5) {
 }
 
 // Local-only operator workflow fields preserved across Converty syncs/webhooks.
-const LOCAL_ONLY_FIELDS = ["printed", "deliveryHandoverDate", "notes", "status"] as const;
+const LOCAL_ONLY_FIELDS = ["printed", "prepared", "deliveryHandoverDate", "notes", "status"] as const;
 
 export async function upsertOrder(order: ConvertyApiOrder) {
   const byId = await load<Record<string, ConvertyApiOrder>>("orders", {});
@@ -229,7 +230,7 @@ export async function upsertOrder(order: ConvertyApiOrder) {
 // Converty-sourced fields from the cached copy.
 export async function updateOrderFields(
   id: string,
-  updates: Partial<Pick<ConvertyApiOrder, "status" | "notes" | "deliveryHandoverDate" | "printed">>
+  updates: Partial<Pick<ConvertyApiOrder, "status" | "notes" | "deliveryHandoverDate" | "printed" | "prepared">>
 ) {
   const byId = await load<Record<string, ConvertyApiOrder>>("orders", {});
   const existing = byId[id];

@@ -14,19 +14,19 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
-  const id = params.id;
-  let body: { status?: string; printed?: boolean };
+  const { id } = await params;
+  let body: { status?: string; printed?: boolean; prepared?: boolean };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { status, printed } = body;
+  const { status, printed, prepared } = body;
 
-  if (status === undefined && printed === undefined) {
+  if (status === undefined && printed === undefined && prepared === undefined) {
     return NextResponse.json(
       { error: "At least one of 'status' or 'printed' is required" },
       { status: 400 },
@@ -70,7 +70,24 @@ export async function PATCH(
     );
   }
 
-  await updateOrderFields(id, { status, printed });
+  // prepared=true requires confirmed or uploaded status
+  if (prepared === true && existing.status !== "confirmed" && existing.status !== "uploaded") {
+    return NextResponse.json(
+      {
+        error: "Cannot mark as prepared without confirming first",
+      },
+      { status: 400 },
+    );
+  }
+
+  // Build updates from only the fields actually provided, so undefined
+  // fields don't wipe out existing values (e.g. status) in the store.
+  const updates: Record<string, unknown> = {};
+  if (status !== undefined) updates.status = status;
+  if (printed !== undefined) updates.printed = printed;
+  if (prepared !== undefined) updates.prepared = prepared;
+
+  await updateOrderFields(id, updates);
 
   return NextResponse.json({ ok: true, id });
 }

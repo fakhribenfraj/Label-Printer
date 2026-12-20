@@ -12,6 +12,7 @@ interface OperationOrder {
   notes: string;
   status: string;
   printed: boolean;
+  prepared: boolean;
   at: string;
 }
 
@@ -21,8 +22,8 @@ export default async function OperationPage() {
 
   const list: OperationOrder[] = orders
     .filter((o) => {
-      // Show only confirmed or uploaded orders that are not yet prepared (printed)
-      return (o.status === "confirmed" || o.status === "uploaded") && !o.printed;
+      // Show all confirmed or uploaded orders regardless of prepared state
+      return o.status === "confirmed" || o.status === "uploaded";
     })
     .sort((a, b) => Number(b.reference || 0) - Number(a.reference || 0))
     .map((o): OperationOrder => ({
@@ -46,6 +47,7 @@ export default async function OperationPage() {
         .join(", "),
       status: o.status || "pending",
       printed: !!o.printed,
+      prepared: !!o.prepared,
       at: o.createdAt,
     }));
 
