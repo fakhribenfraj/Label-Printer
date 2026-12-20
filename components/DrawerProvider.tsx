@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useEffect, createContext, useContext, type ReactNode } from "react";
-
-const DRAWER_OPEN_KEY = "converty-drawer-open";
+import { useState, createContext, useContext, type ReactNode } from "react";
 
 interface DrawerContextValue {
   isOpen: boolean;
@@ -12,14 +10,7 @@ interface DrawerContextValue {
 const DrawerContext = createContext<DrawerContextValue | null>(null);
 
 export function DrawerProvider({ children }: { children: ReactNode }) {
-  const [isOpen, setIsOpen] = useState<boolean>(true);
-
-  useEffect(() => {
-    const saved = localStorage.getItem(DRAWER_OPEN_KEY);
-    if (saved !== null) {
-      setIsOpen(saved === "true");
-    }
-  }, []);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
 
   const onToggle = () => setIsOpen((prev) => !prev);
 

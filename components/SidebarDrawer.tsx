@@ -46,7 +46,7 @@ export default function SidebarDrawer({ className }: SidebarDrawerProps = {}) {
       <>
         {isOpen && (
           <div
-            className="fixed inset-0 z-55 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[61] bg-black/60 backdrop-blur-sm"
             onClick={onToggle}
             aria-hidden="true"
           />
@@ -55,7 +55,7 @@ export default function SidebarDrawer({ className }: SidebarDrawerProps = {}) {
           className={`
             fixed top-0 left-0 h-full w-64 bg-card border-r border-border shadow-lg
             transition-transform duration-300 ease-in-out
-            ${isOpen ? "translate-x-0 z-60" : "-translate-x-full z-60"}
+            ${isOpen ? "translate-x-0 z-[62]" : "-translate-x-full z-[62]"}
           `}
         >
           <div className="flex items-center justify-between p-4 border-b border-border">
