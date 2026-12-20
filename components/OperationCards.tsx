@@ -205,8 +205,9 @@ export default function OperationCards({ orders }: OperationCardsProps) {
 
   return (
     <div className="space-y-4">
-      {/* Toolbar: Search group + View toggle group */}
-      <div className="p-4 border-b flex flex-wrap gap-3 items-center">
+      <div className="max-h-[calc(100vh-14rem)] overflow-y-auto rounded-lg border border-border shadow-sm">
+        {/* Toolbar: Search group + View toggle group */}
+        <div className="sticky top-0 z-10 bg-card p-4 border-b flex flex-wrap gap-3 items-center">
         <div className="flex-1 min-w-[200px]">
           <input
             placeholder="Search ref, name, products"
@@ -257,7 +258,7 @@ export default function OperationCards({ orders }: OperationCardsProps) {
 
       {/* Actions group (visible only when ≥1 item selected) */}
       {sel.size > 0 && (
-        <div className="p-4 border-b flex items-center gap-3">
+        <div className="sticky top-[4rem] z-10 bg-card p-4 border-b flex items-center gap-3">
           <Button onClick={print} size="sm">
             Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
           </Button>
@@ -451,6 +452,7 @@ export default function OperationCards({ orders }: OperationCardsProps) {
           })}
         </div>
       )}
+      </div>
     </div>
   );
 }

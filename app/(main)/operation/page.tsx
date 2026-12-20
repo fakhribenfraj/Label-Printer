@@ -1,5 +1,6 @@
 import { load } from "../../../lib/store.ts";
 import OperationCards from "../../../components/OperationCards.tsx";
+import ScrollToOrderListButton from "../../../components/ScrollToOrderListButton.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,34 @@ export default async function OperationPage() {
       }),
     );
 
+  // Aggregate products to prepare: group by name + selected options,
+  // sum quantities across non-prepared confirmed/uploaded orders.
+  const aggregateMap = new Map<
+    string,
+    { quantity: number; name: string; options: string }
+  >();
+
+  list.forEach((o) => {
+    if (o.prepared) return;
+    (o.cartItems || []).forEach((item) => {
+      const key = `${item.name}|${item.options}`;
+      const existing = aggregateMap.get(key);
+      if (existing) {
+        existing.quantity += item.quantity;
+      } else {
+        aggregateMap.set(key, {
+          quantity: item.quantity,
+          name: item.name,
+          options: item.options,
+        });
+      }
+    });
+  });
+
+  const pickList = Array.from(aggregateMap.values()).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -61,22 +90,47 @@ export default async function OperationPage() {
         </div>
       </div>
 
-      {/* Section 1: Operation Overview */}
-      <section aria-label="Operation Overview">
+      {/* Section 1: Products to Prepare */}
+      <section aria-label="Products to Prepare" id="products-to-prepare">
         <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm overflow-hidden">
           <div className="p-4 border-b border-border">
-            <h2 className="text-title-large">Operation Overview</h2>
+            <h2 className="text-title-large">Products to Prepare</h2>
+            <p className="text-body-large text-muted-foreground">
+              Aggregated pick list across non-prepared orders. Grouped by
+              product and selected options.
+            </p>
           </div>
           <div className="p-4">
-            <p className="text-body-large text-muted-foreground">
-              Overview content placeholder. Replace with operation summary.
-            </p>
+            {pickList.length === 0 ? (
+              <div className="p-8 text-center text-muted-foreground">
+                No products to prepare yet.
+              </div>
+            ) : (
+              <ul className="divide-y divide-border">
+                {pickList.map((item) => (
+                  <li key={`${item.name}|${item.options}`} className="p-3">
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-lg font-semibold">
+                        {item.quantity}x
+                      </span>
+                      <span className="text-body-large">{item.name}</span>
+                      {item.options && (
+                        <span className="text-sm text-muted-foreground ml-2">
+                          ({item.options})
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <ScrollToOrderListButton />
           </div>
         </div>
       </section>
 
       {/* Section 2: The Rest */}
-      <section aria-label="Operation List">
+      <section aria-label="Operation List" id="operation-list">
         <OperationCards orders={list} />
       </section>
     </div>
