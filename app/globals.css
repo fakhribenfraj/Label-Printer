@@ -1,0 +1,136 @@
+/* ── Roboto (Material Design 3 typeface) ── */
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap");
+
+@import "tailwindcss";
+
+@theme {
+  /* ── Brand (Converty orange from fasthull logo) ── */
+  --color-primary: #e55a20;
+  --color-primary-foreground: #ffffff;
+
+  /* ── Material Design tonal palette (surface / on-surface) ── */
+  --color-surface: #ffffff;
+  --color-surface-variant: #f7f9f9;
+  --color-background: #f0fdfa;
+  --color-foreground: #1a2020;
+  --color-on-surface: #1a2020;
+  --color-on-surface-variant: #495050;
+
+  /* ── Neutral / muted ── */
+  --color-muted: #eef4f4;
+  --color-muted-foreground: #5f7373;
+
+  /* ── Semantic ── */
+  --color-secondary: #0d9488;
+  --color-secondary-foreground: #ffffff;
+
+  --color-accent: #e55a20;
+  --color-accent-foreground: #ffffff;
+
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+
+  /* ── Border / input / ring ── */
+  --color-border: #cfe6e5;
+  --color-input: #cfe6e5;
+  --color-ring: #0d9488;
+
+  /* ── Card / surface ── */
+  --color-card: #ffffff;
+  --color-card-foreground: #1a2020;
+
+  /* ── Border radius (Material: 4dp, 8dp, 12dp, 16dp, 28dp) ── */
+  --radius: 0.5rem;        /* 8dp */
+  --radius-sm: 0.25rem;    /* 4dp */
+  --radius-md: 0.375rem;   /* 6dp */
+  --radius-lg: 0.75rem;    /* 12dp */
+  --radius-xl: 1rem;       /* 16dp */
+  --radius-full: 9999px;   /* 28dp+ */
+
+  /* ── Material Design elevation shadows ── */
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);   /* level 1 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);                                /* level 0 */
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04); /* level 2 */
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.08), 0 4px 6px rgba(0, 0, 0, 0.04); /* level 3 */
+
+  /* ── Material Design type scale (Roboto) ── */
+  --font-sans: "Roboto", sans-serif;
+
+  /* ── 8dp spacing scale ── */
+  --spacing-1: 0.25rem;   /* 2dp */
+  --spacing-2: 0.5rem;    /* 4dp */
+  --spacing-3: 0.75rem;   /* 6dp */
+  --spacing-4: 1rem;      /* 8dp */
+  --spacing-5: 1.25rem;   /* 10dp */
+  --spacing-6: 1.5rem;    /* 12dp */
+  --spacing-8: 2rem;      /* 16dp */
+  --spacing-10: 2.5rem;   /* 20dp */
+  --spacing-12: 3rem;     /* 24dp */
+  --spacing-16: 4rem;     /* 32dp */
+  --spacing-20: 5rem;     /* 40dp */
+
+  /* ── Material type scale tokens ── */
+  --text-display-large: 56px;
+  --text-headline-large: 32px;
+  --text-title-large: 22px;
+  --text-body-large: 16px;
+  --text-label-medium: 12px;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* ── Material text scale utilities ── */
+.text-display-large {
+  font-size: var(--text-display-large);
+  font-weight: 400;
+  line-height: 64px;
+  letter-spacing: -0.25px;
+}
+
+.text-headline-large {
+  font-size: var(--text-headline-large);
+  font-weight: 500;
+  line-height: 40px;
+  letter-spacing: 0;
+}
+
+.text-title-large {
+  font-size: var(--text-title-large);
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: 0;
+}
+
+.text-body-large {
+  font-size: var(--text-body-large);
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.25px;
+}
+
+.text-label-medium {
+  font-size: var(--text-label-medium);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.1px;
+}
+
+/* ── Focus-visible outline (Material: 2px ring, primary color) ── */
+*:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

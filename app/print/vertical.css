@@ -265,4 +265,27 @@ body {
   body {
     background: #fff;
   }
+  /* Hide the app shell (sidebar) so only labels print */
+  aside {
+    display: none !important;
+  }
+  /* Expand main to full page width so labels aren't squeezed */
+  main {
+    width: 100vw !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  /* Remove screen-only centering/shadows so labels fill the page exactly */
+  .l {
+    margin: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  /* Force CSS backgrounds (black band, black badges, black cash header) to
+     print even when "background graphics" is unchecked in the print dialog. */
+  .band, .b.k, .cash h4 {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }
