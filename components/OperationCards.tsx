@@ -1,16 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
-import { templates, defaultTemplate } from "../lib/templates/index.tsx";
+import { Badge } from "./ui/badge";
+import { CheckCircle, Circle } from "lucide-react";
+import { defaultTemplate } from "../lib/templates/index.tsx";
 import {
   Table,
   TableBody,
@@ -25,8 +21,11 @@ interface OperationOrder {
   ref: string | number;
   name: string;
   products: string;
+  cartItems: Array<{ quantity: number; name: string; options: string }>;
+  notes: string;
   status: string;
   printed: boolean;
+  prepared: boolean;
   at: string;
 }
 
@@ -50,13 +49,25 @@ export default function OperationCards({ orders }: OperationCardsProps) {
     localStorage.setItem("operation-view", view);
   }, [view]);
 
-  const filtered = orders.filter((o) =>
-    !q ||
-      `${o.ref} ${o.name} ${o.products}`.toLowerCase().includes(q.toLowerCase()),
+  const filtered = orders.filter(
+    (o) =>
+      !q ||
+      `${o.ref} ${o.name} ${o.products}`
+        .toLowerCase()
+        .includes(q.toLowerCase()),
   );
 
   const [sel, setSel] = useState<Set<string>>(new Set());
-  const [tpl, setTpl] = useState(defaultTemplate);
+
+  const DOUBLE_TAP_THRESHOLD = 300;
+  const [prepared, setPrepared] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    orders.forEach((o) => {
+      initial[o.id] = o.prepared;
+    });
+    return initial;
+  });
+  const lastTap = useRef<Map<string, number>>(new Map());
 
   const toggle = (id: string) =>
     setSel((s) => {
@@ -68,7 +79,10 @@ export default function OperationCards({ orders }: OperationCardsProps) {
   const allOn = filtered.length > 0 && filtered.every((o) => sel.has(o.id));
 
   const print = () =>
-    window.open(`/print?t=${tpl}&ids=${[...sel].join(",")}`, "_blank");
+    window.open(
+      `/print?t=${defaultTemplate}&ids=${[...sel].join(",")}`,
+      "_blank",
+    );
 
   const markPrepared = async (id: string) => {
     setBusy((prev) => new Set([...prev, id]));
@@ -98,17 +112,102 @@ export default function OperationCards({ orders }: OperationCardsProps) {
     }
   };
 
-  if (filtered.length === 0) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-muted-foreground">No orders to prepare.</p>
-      </div>
-    );
-  }
+  const handleCardClick = (id: string) => {
+    const now = Date.now();
+    const last = lastTap.current.get(id) ?? 0;
+    if (now - last < DOUBLE_TAP_THRESHOLD) {
+      lastTap.current.delete(id);
+      togglePrepared(id);
+    } else {
+      lastTap.current.set(id, now);
+      setTimeout(() => lastTap.current.delete(id), DOUBLE_TAP_THRESHOLD);
+    }
+  };
+
+  const togglePrepared = async (id: string) => {
+    const order = orders.find((o) => o.id === id);
+    if (!order) return;
+    const current = prepared[id] ?? order.prepared;
+    const next = !current;
+
+    // Optimistic update
+    setPrepared((prev) => ({ ...prev, [id]: next }));
+
+    try {
+      const res = await fetch(`/api/orders/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prepared: next }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        // Revert optimistic update
+        setPrepared((prev) => ({ ...prev, [id]: order.prepared }));
+        alert(err.error || "Failed to update prepared state");
+        return;
+      }
+    } catch {
+      // Revert optimistic update
+      setPrepared((prev) => ({ ...prev, [id]: order.prepared }));
+      alert("Failed to update prepared state");
+    }
+  };
+
+  const markAllPrepared = async () => {
+    const ids = [...sel];
+    setBusy((prev) => new Set([...prev, ...ids]));
+    try {
+      await Promise.all(
+        ids.map((id) =>
+          fetch(`/api/orders/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prepared: true }),
+          }),
+        ),
+      );
+      setSel(new Set());
+    } catch {
+      alert("Failed to mark selected orders as prepared");
+    } finally {
+      setBusy((prev) => {
+        const next = new Set(prev);
+        ids.forEach((id) => next.delete(id));
+        return next;
+      });
+    }
+  };
+
+  const markAllUnprepared = async () => {
+    const ids = [...sel];
+    setBusy((prev) => new Set([...prev, ...ids]));
+    try {
+      await Promise.all(
+        ids.map((id) =>
+          fetch(`/api/orders/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prepared: false }),
+          }),
+        ),
+      );
+      setSel(new Set());
+    } catch {
+      alert("Failed to mark selected orders as unprepared");
+    } finally {
+      setBusy((prev) => {
+        const next = new Set(prev);
+        ids.forEach((id) => next.delete(id));
+        return next;
+      });
+    }
+  };
 
   return (
     <div className="space-y-4">
-      <div className="p-4 border-b flex flex-wrap gap-3 items-center">
+      <div className="max-h-[calc(100vh-14rem)] overflow-y-auto rounded-lg border border-border shadow-sm">
+        {/* Toolbar: Search group + View toggle group */}
+        <div className="sticky top-0 z-10 bg-card p-4 border-b flex flex-wrap gap-3 items-center">
         <div className="flex-1 min-w-[200px]">
           <input
             placeholder="Search ref, name, products"
@@ -145,11 +244,7 @@ export default function OperationCards({ orders }: OperationCardsProps) {
               type="checkbox"
               checked={allOn}
               onChange={() =>
-                setSel(
-                  allOn
-                    ? new Set()
-                    : new Set(filtered.map((o) => o.id)),
-                )
+                setSel(allOn ? new Set() : new Set(filtered.map((o) => o.id)))
               }
               aria-label="Select all"
               className="h-4 w-4 rounded border-input text-primary"
@@ -159,28 +254,38 @@ export default function OperationCards({ orders }: OperationCardsProps) {
             </span>
           </div>
         )}
-        <div className="flex items-center gap-1 border border-input rounded-md overflow-hidden">
-          <select
-            value={tpl}
-            onChange={(e) => setTpl(e.target.value)}
-            className="w-full px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            {Object.keys(templates).map((id) => {
-              const t = templates[id];
-              return (
-                <option key={id} value={id}>
-                  {t.name}
-                </option>
-              );
-            })}
-          </select>
-        </div>
-        <Button onClick={print} disabled={!sel.size} size="sm">
-          Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
-        </Button>
       </div>
 
-      {view === "table" ? (
+      {/* Actions group (visible only when ≥1 item selected) */}
+      {sel.size > 0 && (
+        <div className="sticky top-[4rem] z-10 bg-card p-4 border-b flex items-center gap-3">
+          <Button onClick={print} size="sm">
+            Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
+          </Button>
+          <Button
+            onClick={markAllPrepared}
+            variant="default"
+            size="sm"
+            disabled={busy.size > 0}
+          >
+            {busy.size > 0 ? "Marking…" : "Mark prepared"}
+          </Button>
+          <Button
+            onClick={markAllUnprepared}
+            variant="outline"
+            size="sm"
+            disabled={busy.size > 0}
+          >
+            {busy.size > 0 ? "Marking…" : "Mark unprepared"}
+          </Button>
+        </div>
+      )}
+
+      {filtered.length === 0 ? (
+        <div className="text-center py-12">
+          <p className="text-muted-foreground">No orders to prepare.</p>
+        </div>
+      ) : view === "table" ? (
         <Table className="w-full text-sm">
           <TableHeader>
             <TableRow>
@@ -190,21 +295,31 @@ export default function OperationCards({ orders }: OperationCardsProps) {
                   checked={allOn}
                   onChange={() =>
                     setSel(
-                      allOn
-                        ? new Set()
-                        : new Set(filtered.map((o) => o.id)),
+                      allOn ? new Set() : new Set(filtered.map((o) => o.id)),
                     )
                   }
                   aria-label="Select all"
                   className="h-4 w-4 rounded border-input text-primary"
                 />
               </TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">#</TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">Customer</TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">Products</TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">Status</TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">Prepared</TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">Actions</TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                #
+              </TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                Customer
+              </TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                Products
+              </TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                Status
+              </TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                Prepared
+              </TableHead>
+              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -230,12 +345,14 @@ export default function OperationCards({ orders }: OperationCardsProps) {
                     Order #{o.ref}
                   </Link>
                 </TableCell>
-                <TableCell className="p-3 font-medium">{o.name || "—"}</TableCell>
+                <TableCell className="p-3 font-medium">
+                  {o.name || "—"}
+                </TableCell>
                 <TableCell className="p-3">{o.products}</TableCell>
                 <TableCell className="p-3">{o.status}</TableCell>
                 <TableCell className="p-3">
                   <span
-                    className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                    className={`inline-block px-2 py-0.5 rounded text-[24px] font-semibold border ${
                       o.printed
                         ? "bg-green-100 text-green-700 border-green-200"
                         : "bg-red-100 text-red-700 border-red-200"
@@ -265,56 +382,77 @@ export default function OperationCards({ orders }: OperationCardsProps) {
         </Table>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((o) => (
-            <Card
-              key={o.id}
-              className="border-[1px] bg-card text-card-foreground shadow-sm overflow-hidden"
-            >
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-bold">{o.name}</CardTitle>
-                <Link
-                  href={`/orders/${o.id}`}
-                  className="text-sm text-primary hover:underline"
-                >
-                  Order #{o.ref}
-                </Link>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-start gap-2">
-                  <span className="text-sm text-muted-foreground">
-                    Products to prepare:
-                  </span>
-                  <span className="text-sm font-medium max-w-none">
-                    {o.products}
-                  </span>
-                </div>
-              </CardContent>
-              <CardFooter className="flex gap-2 items-center">
-                <input
-                  type="checkbox"
-                  checked={sel.has(o.id)}
-                  onChange={() => toggle(o.id)}
-                  className="h-4 w-4 rounded border-input text-primary shrink-0"
-                  aria-label={`Select ${o.ref}`}
-                />
-                <Button
-                  onClick={() => markPrepared(o.id)}
-                  disabled={busy.has(o.id) || o.printed}
-                  className="flex-1"
-                >
-                  {busy.has(o.id) ? "Marking…" : "Mark Prepared"}
-                </Button>
-                <a
-                  href={`/print?t=vertical&id=${o.id}`}
-                  className="flex-1 px-4 py-2 rounded-md border bg-transparent hover:bg-accent text-sm font-medium transition-colors text-center"
-                >
-                  Print label
-                </a>
-              </CardFooter>
-            </Card>
-          ))}
+          {filtered.map((o) => {
+            const orderPrepared = prepared[o.id] ?? o.prepared;
+            return (
+              <Card
+                key={o.id}
+                className="border-[1px] bg-card text-card-foreground shadow-sm overflow-hidden"
+                onClick={() => handleCardClick(o.id)}
+                style={{ touchAction: "manipulation" }}
+              >
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start  gap-2">
+                      <input
+                        type="checkbox"
+                        checked={sel.has(o.id)}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          toggle(o.id);
+                        }}
+                        className="h-4 w-4 rounded border-input text-primary shrink-0"
+                        aria-label={`Select ${o.ref}`}
+                      />
+                      <Link
+                        href={`/orders/${o.id}`}
+                        className="text-sm text-primary hover:underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Order #{o.ref}
+                      </Link>
+                    </div>
+                    <Badge
+                      variant={orderPrepared ? "default" : "destructive"}
+                      className={
+                        orderPrepared
+                          ? "bg-green-100 text-green-700 border-green-200"
+                          : undefined
+                      }
+                      aria-label={orderPrepared ? "Prepared" : "Not prepared"}
+                      title={orderPrepared ? "Prepared" : "Not prepared"}
+                    >
+                      {orderPrepared ? (
+                        <CheckCircle size={16} />
+                      ) : (
+                        <Circle size={16} />
+                      )}
+                    </Badge>
+                  </div>
+                  <CardTitle className="text-lg font-bold">{o.name}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div className="space-y-1">
+                    {o.cartItems.map((item, i) => (
+                      <div key={i} className="font-medium">
+                        {item.quantity}x
+                        {item.options ? ` (${item.options}) ` : " "}
+                        {item.name}
+                      </div>
+                    ))}
+                  </div>
+                  {o.notes && (
+                    <div className="text-sm text-muted-foreground">
+                      {o.notes}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
+      </div>
     </div>
   );
 }

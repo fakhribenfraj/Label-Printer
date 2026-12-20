@@ -31,6 +31,7 @@ export interface ConvertyApiOrder {
   createdAt: string;
   status?: string | null;
   printed?: boolean | null;
+  prepared?: boolean | null;
   currencyCode?: string | null;
   barcode?: string | null;
   isOnline?: boolean | null;
@@ -176,7 +177,10 @@ export async function syncOrders(maxPages = 5) {
   // Abandoned orders are only returned when requested explicitly
   let abandonedPage = 1,
     abandonedTotal = Infinity;
-  while (abandonedPage <= maxPages && (abandonedPage - 1) * 200 < abandonedTotal) {
+  while (
+    abandonedPage <= maxPages &&
+    (abandonedPage - 1) * 200 < abandonedTotal
+  ) {
     const res = (await api(
       `/api/v1/orders?page=${abandonedPage}&limit=200&abandoned=true`,
     )) as ConvertyOrdersResponse;
@@ -206,7 +210,11 @@ export async function syncOrders(maxPages = 5) {
 }
 
 // Local-only operator workflow fields preserved across Converty syncs/webhooks.
-const LOCAL_ONLY_FIELDS = ["printed", "deliveryHandoverDate", "notes", "status"] as const;
+const LOCAL_ONLY_FIELDS = [
+  "printed",
+  "prepared",
+  "deliveryHandoverDate",
+] as const;
 
 export async function upsertOrder(order: ConvertyApiOrder) {
   const byId = await load<Record<string, ConvertyApiOrder>>("orders", {});
@@ -229,7 +237,12 @@ export async function upsertOrder(order: ConvertyApiOrder) {
 // Converty-sourced fields from the cached copy.
 export async function updateOrderFields(
   id: string,
-  updates: Partial<Pick<ConvertyApiOrder, "status" | "notes" | "deliveryHandoverDate" | "printed">>
+  updates: Partial<
+    Pick<
+      ConvertyApiOrder,
+      "status" | "notes" | "deliveryHandoverDate" | "printed" | "prepared"
+    >
+  >,
 ) {
   const byId = await load<Record<string, ConvertyApiOrder>>("orders", {});
   const existing = byId[id];
@@ -241,7 +254,9 @@ export async function updateOrderFields(
 // Fresh copy for printing (60 req/min). Unpaid orders are not returned individually -> fall back to cache.
 export async function freshOrder(id: string, cached: ConvertyApiOrder | null) {
   try {
-    const res = await api(`/api/v1/orders/${id}`) as { data: ConvertyApiOrder };
+    const res = (await api(`/api/v1/orders/${id}`)) as {
+      data: ConvertyApiOrder;
+    };
     return res.data;
   } catch {
     return cached;
@@ -258,7 +273,11 @@ export async function subscribeHooks() {
         body: JSON.stringify({ targetUrl: `${base}/api/webhooks`, event }),
       });
     } catch (e) {
-      console.error("subscribe", event, e instanceof Error ? e.message : String(e));
+      console.error(
+        "subscribe",
+        event,
+        e instanceof Error ? e.message : String(e),
+      );
     }
   }
 }

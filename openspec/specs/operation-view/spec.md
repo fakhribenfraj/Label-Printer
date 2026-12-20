@@ -8,22 +8,22 @@ Lets operators view confirmed and uploaded orders in Operation as cards or a tab
 
 ### Requirement: Operation lists confirmable and uploadable orders
 
-The system SHALL display orders with status "confirmed" or "uploaded" that are not yet prepared on the Operation page.
+The system SHALL display all orders with status "confirmed" or "uploaded" on the Operation page, regardless of whether they have been marked prepared.
 
 #### Scenario: Confirmed orders appear in Operation
 
-- **WHEN** an order has status "confirmed" and is not printed
+- **WHEN** an order has status "confirmed"
 - **THEN** the order appears on the Operation page
 
 #### Scenario: Uploaded orders appear in Operation
 
-- **WHEN** an order has status "uploaded" and is not printed
+- **WHEN** an order has status "uploaded"
 - **THEN** the order appears on the Operation page
 
-#### Scenario: Prepared orders do not appear in Operation
+#### Scenario: Prepared orders still appear in Operation
 
-- **WHEN** an order has status "confirmed" or "uploaded" and is printed
-- **THEN** the order does not appear on the Operation page
+- **WHEN** an order has status "confirmed" or "uploaded" and has been marked prepared
+- **THEN** the order still appears on the Operation page
 
 ### Requirement: Operation offers table and cards views
 
@@ -50,12 +50,31 @@ The system SHALL remember the user's selected view (table or cards) on the Opera
 
 ### Requirement: Uploaded orders can be marked prepared
 
-The system SHALL allow marking an uploaded order as prepared, transitioning it toward prepared status.
+The system SHALL allow marking uploaded orders as prepared, individually or in bulk, transitioning them toward prepared status. Prepared orders remain visible on the Operation page.
 
 #### Scenario: Marking an uploaded order as prepared succeeds
 
 - **WHEN** an order has status "uploaded" and the user marks it as prepared
 - **THEN** the order's status transitions to "prepared"
+
+#### Scenario: Bulk marking selected orders as prepared succeeds
+
+- **WHEN** one or more orders are selected on the Operation page and the user clicks "Mark prepared"
+- **THEN** all selected orders' prepared state is set to prepared
+
+#### Scenario: Bulk marking selected orders as unprepared succeeds
+
+- **WHEN** one or more prepared orders are selected on the Operation page and the user clicks "Mark unprepared"
+- **THEN** all selected orders' prepared state is set to not prepared
+
+### Requirement: Print uses default template silently
+
+The system SHALL print labels using the default template without requiring template selection.
+
+#### Scenario: Print uses default template
+
+- **WHEN** the user clicks "Print labels" with one or more orders selected
+- **THEN** labels print using the default template without showing a template selector
 
 ### Requirement: Uploaded orders are excluded from Confirmation
 
@@ -65,3 +84,31 @@ The system SHALL not display "uploaded" orders on the Confirmation page.
 
 - **WHEN** an order has status "uploaded"
 - **THEN** the order does not appear on the Confirmation page
+
+### Requirement: Operation page shows aggregated products-to-prepare pick list
+
+The Operation page SHALL display a pick list in Section 1 that aggregates product quantities by product name and selected options across all confirmed or uploaded orders not yet marked prepared.
+
+#### Scenario: Aggregated pick list shows summed quantities
+
+- **WHEN** multiple non-prepared confirmed or uploaded orders contain the same product with the same selected options
+- **THEN** Section 1 shows one line with the total quantity summed across those orders
+
+#### Scenario: Prepared orders excluded from pick list
+
+- **WHEN** an order has been marked prepared
+- **THEN** its products are not included in the aggregated pick list
+
+#### Scenario: Pick list groups by product and options
+
+- **WHEN** two orders contain the same product name but different selected options
+- **THEN** Section 1 shows them as separate lines, one per product-plus-options combination
+
+### Requirement: Operation page offers scroll-to-order-list button
+
+The Operation page SHALL provide a button in Section 1 that scrolls the page directly to Section 2 (the order list).
+
+#### Scenario: Button scrolls to order list
+
+- **WHEN** the user clicks the scroll-to-order-list button in Section 1
+- **THEN** the page scrolls so Section 2's header and order list are in view

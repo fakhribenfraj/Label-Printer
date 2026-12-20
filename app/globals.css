@@ -6,12 +6,12 @@
 @theme {
   /* ── Brand (Converty orange from fasthull logo) ── */
   --color-primary: #e55a20;
+  --color-primary-dark: #a04416;
   --color-primary-foreground: #ffffff;
 
   /* ── Material Design tonal palette (surface / on-surface) ── */
   --color-surface: #ffffff;
   --color-surface-variant: #f7f9f9;
-  --color-background: #f0fdfa;
   --color-foreground: #1a2020;
   --color-on-surface: #1a2020;
   --color-on-surface-variant: #495050;
@@ -21,19 +21,20 @@
   --color-muted-foreground: #5f7373;
 
   /* ── Semantic ── */
-  --color-secondary: #0d9488;
+  --color-secondary: #a04416;
   --color-secondary-foreground: #ffffff;
 
-  --color-accent: #e55a20;
+  --color-accent: #e59020;
   --color-accent-foreground: #ffffff;
 
-  --color-destructive: #dc2626;
+  --color-destructive: #e5203b;
+  --color-destructive-dark: #a01629;
   --color-destructive-foreground: #ffffff;
 
   /* ── Border / input / ring ── */
   --color-border: #cfe6e5;
   --color-input: #cfe6e5;
-  --color-ring: #0d9488;
+  --color-ring: #e55a20;
 
   /* ── Card / surface ── */
   --color-card: #ffffff;
