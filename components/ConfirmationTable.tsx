@@ -43,16 +43,6 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
         .includes(q.toLowerCase())),
   );
 
-  if (filtered.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <p className="text-body-large text-muted-foreground">
-          No orders to confirm.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm overflow-hidden">
       <div className="p-4 border-b border-border flex flex-wrap gap-3 items-center">
@@ -77,7 +67,14 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
           ))}
         </select>
       </div>
-      <Table>
+      {filtered.length === 0 ? (
+        <div className="p-12 flex flex-col items-center justify-center text-center">
+          <p className="text-body-large text-muted-foreground">
+            No orders to confirm.
+          </p>
+        </div>
+      ) : (
+        <Table>
         <TableHeader className="sticky top-0 z-10 border-b bg-surface-variant/50 backdrop-blur">
           <TableRow>
             <TableHead className="w-[40px] p-3"></TableHead>
@@ -118,6 +115,7 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
           ))}
         </TableBody>
       </Table>
+      )}
     </div>
   );
 }
