@@ -9,12 +9,12 @@ import type { LabelData } from "../../lib/label.ts";
 export const dynamic = "force-dynamic";
 
 interface PrintProps {
-  searchParams: Promise<{ ids?: string; t?: string } | null>;
+  searchParams: Promise<{ ids?: string; id?: string; t?: string } | null>;
 }
 
 export default async function Print({ searchParams }: PrintProps) {
   const sp = await searchParams;
-  const ids = (sp?.ids || "").split(",").filter(Boolean);
+  const ids = (sp?.ids ?? (sp?.id || "")).split(",").filter(Boolean);
   const tpl = templates[sp?.t ?? defaultTemplate] ?? templates[defaultTemplate];
   const Layout = tpl.Component;
   const [cache, store] = await Promise.all([
