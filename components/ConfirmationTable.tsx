@@ -36,7 +36,7 @@ export default function ConfirmationTable({ orders }: ConfirmationTableProps) {
   const [status, setStatus] = useState("");
 
   const filtered = orders.filter((o) =>
-    (!status || o.status === status) &&
+    (!status || status === "all" || o.status === status) &&
     (!q ||
       `${o.ref} ${o.name} ${o.phone} ${o.address} ${o.city}`
         .toLowerCase()
