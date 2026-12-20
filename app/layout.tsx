@@ -6,7 +6,7 @@ export type Children = {
   children: React.ReactNode;
 };
 
-import SidebarDrawer from "../components/SidebarDrawer";
+import SidebarDrawer from "../components/ConditionalSidebar";
 
 export default function Root({ children }: Children) {
   return (
