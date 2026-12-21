@@ -208,78 +208,86 @@ export default function OperationCards({ orders }: OperationCardsProps) {
       <div className="rounded-lg border border-border shadow-sm">
         {/* Toolbar: Search group + View toggle group */}
 
-        <div className="sticky -top-4 z-10 bg-card p-4 border-b/30 flex flex-wrap gap-3 items-center">
-          <div className="flex-1 min-w-50">
-            <input
-              placeholder="Search ref, name, products"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              className="w-full px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            />
+        <div className="sticky -top-4 z-10 bg-card p-4 border-b/30 flex  gap-3 items-center flex-col">
+          <div className="flex-wrap flex items-center gap-3 justify-between w-full">
+            <div className="flex-1 min-w-50">
+              <input
+                placeholder="Search ref, name, products"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                className="w-full px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              />
+            </div>
+            <div className="flex-1 flex items-center gap-3 justify-between">
+              <div className="flex items-center gap-1 border border-input rounded-md overflow-hidden">
+                <button
+                  onClick={() => setView("table")}
+                  className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
+                    view === "table"
+                      ? "bg-surface-variant text-accent"
+                      : "text-foreground hover:bg-surface-variant"
+                  }`}
+                >
+                  Table
+                </button>
+                <button
+                  onClick={() => setView("cards")}
+                  className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
+                    view === "cards"
+                      ? "bg-surface-variant text-accent"
+                      : "text-foreground hover:bg-surface-variant"
+                  }`}
+                >
+                  Cards
+                </button>
+              </div>
+              {filtered.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() =>
+                      setSel(
+                        allOn ? new Set() : new Set(filtered.map((o) => o.id)),
+                      )
+                    }
+                    className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
+                      allOn
+                        ? "bg-surface-variant text-accent"
+                        : "text-foreground hover:bg-surface-variant"
+                    }`}
+                    aria-label={allOn ? "Deselect all" : "Select all"}
+                  >
+                    {allOn ? "Deselect all" : "Select all"}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-          <div className="flex items-center gap-1 border border-input rounded-md overflow-hidden">
-            <button
-              onClick={() => setView("table")}
-              className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
-                view === "table"
-                  ? "bg-surface-variant text-accent"
-                  : "text-foreground hover:bg-surface-variant"
-              }`}
-            >
-              Table
-            </button>
-            <button
-              onClick={() => setView("cards")}
-              className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
-                view === "cards"
-                  ? "bg-surface-variant text-accent"
-                  : "text-foreground hover:bg-surface-variant"
-              }`}
-            >
-              Cards
-            </button>
-          </div>
-          {filtered.length > 0 && (
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() =>
-                  setSel(allOn ? new Set() : new Set(filtered.map((o) => o.id)))
-                }
-                className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
-                  allOn ? "bg-surface-variant text-accent" : "text-foreground hover:bg-surface-variant"
-                }`}
-                aria-label={allOn ? "Deselect all" : "Select all"}
+
+          {/* Actions group (visible only when ≥1 item selected) */}
+          {sel.size > 0 && (
+            <div className="bg-card p-4 border-b/30 flex items-center gap-3">
+              <Button onClick={print} size="sm">
+                Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
+              </Button>
+              <Button
+                onClick={markAllPrepared}
+                variant="default"
+                size="sm"
+                disabled={busy.size > 0}
               >
-                {allOn ? "Deselect all" : "Select all"}
-              </button>
+                {busy.size > 0 ? "Marking…" : "Mark prepared"}
+              </Button>
+              <Button
+                onClick={markAllUnprepared}
+                variant="outline"
+                size="sm"
+                disabled={busy.size > 0}
+              >
+                {busy.size > 0 ? "Marking…" : "Mark unprepared"}
+              </Button>
             </div>
           )}
         </div>
-
-        {/* Actions group (visible only when ≥1 item selected) */}
-        {sel.size > 0 && (
-          <div className="sticky top-16 z-10 bg-card p-4 border-b/30 flex items-center gap-3">
-            <Button onClick={print} size="sm">
-              Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
-            </Button>
-            <Button
-              onClick={markAllPrepared}
-              variant="default"
-              size="sm"
-              disabled={busy.size > 0}
-            >
-              {busy.size > 0 ? "Marking…" : "Mark prepared"}
-            </Button>
-            <Button
-              onClick={markAllUnprepared}
-              variant="outline"
-              size="sm"
-              disabled={busy.size > 0}
-            >
-              {busy.size > 0 ? "Marking…" : "Mark unprepared"}
-            </Button>
-          </div>
-        )}
 
         {filtered.length === 0 ? (
           <div className="text-center py-12">
