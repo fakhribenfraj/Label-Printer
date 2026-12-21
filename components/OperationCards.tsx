@@ -241,18 +241,17 @@ export default function OperationCards({ orders }: OperationCardsProps) {
           </div>
           {filtered.length > 0 && (
             <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={allOn}
-                onChange={() =>
+              <button
+                onClick={() =>
                   setSel(allOn ? new Set() : new Set(filtered.map((o) => o.id)))
                 }
-                aria-label="Select all"
-                className="h-4 w-4 rounded border-input text-primary"
-              />
-              <span className="text-label-medium text-muted-foreground">
-                Select all
-              </span>
+                className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
+                  allOn ? "bg-surface-variant text-accent" : "text-foreground hover:bg-surface-variant"
+                }`}
+                aria-label={allOn ? "Deselect all" : "Select all"}
+              >
+                {allOn ? "Deselect all" : "Select all"}
+              </button>
             </div>
           )}
         </div>
