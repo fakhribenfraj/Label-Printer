@@ -1,4 +1,12 @@
 import { load } from "../../../lib/store.ts";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../../components/ui/table";
 import OperationCards from "../../../components/OperationCards.tsx";
 import ScrollToOrderListButton from "../../../components/ScrollToOrderListButton.tsx";
 
@@ -95,10 +103,6 @@ export default async function OperationPage() {
         <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm overflow-hidden">
           <div className="p-4 border-b border-border">
             <h2 className="text-title-large">Products to Prepare</h2>
-            <p className="text-body-large text-muted-foreground">
-              Aggregated pick list across non-prepared orders. Grouped by
-              product and selected options.
-            </p>
           </div>
           <div className="p-4">
             {pickList.length === 0 ? (
@@ -106,23 +110,33 @@ export default async function OperationPage() {
                 No products to prepare yet.
               </div>
             ) : (
-              <ul className="divide-y divide-border/30">
-                {pickList.map((item) => (
-                  <li key={`${item.name}|${item.options}`} className="p-3">
-                    <div className="flex justify-between items-baseline">
-                      <span className="text-lg font-semibold">
-                        {item.quantity}x
-                      </span>
-                      <span className="text-body-large">{item.name}</span>
-                      {item.options && (
-                        <span className="text-sm text-muted-foreground ml-2">
-                          ({item.options})
-                        </span>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <Table>
+                <TableHeader className="sticky top-0 z-10 border-b bg-surface-variant/50 backdrop-blur">
+                  <TableRow>
+                    <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                      quantity
+                    </TableHead>
+                    <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                      options
+                    </TableHead>
+                    <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                      name
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pickList.map((item) => (
+                    <TableRow
+                      key={`${item.name}|${item.options}`}
+                      className="border-b border-border hover:bg-surface-variant transition-colors duration-150"
+                    >
+                      <TableCell className="p-3 text-center">{item.quantity}x</TableCell>
+                      <TableCell className="p-3">{item.options}</TableCell>
+                      <TableCell className="p-3 text-sm">{item.name}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             )}
             <ScrollToOrderListButton />
           </div>
