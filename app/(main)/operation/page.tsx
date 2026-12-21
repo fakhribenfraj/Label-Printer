@@ -36,6 +36,8 @@ export default async function OperationPage() {
 
   // Overview stats over the showable pool
   const totalOrders = showable.length;
+  const preparedCount = showable.filter((o) => o.prepared).length;
+  const unpreparedCount = totalOrders - preparedCount;
 
   const list: OperationOrder[] = showable
     .sort((a, b) => Number(b.reference || 0) - Number(a.reference || 0))
@@ -103,12 +105,24 @@ export default async function OperationPage() {
       </div>
 
       {/* Overview stat strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
           <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
             Total orders
           </div>
           <div className="text-headline-large font-bold">{totalOrders}</div>
+        </div>
+        <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
+          <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
+            Prepared
+          </div>
+          <div className="text-headline-large font-bold">{preparedCount}</div>
+        </div>
+        <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
+          <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
+            Remaining unprepared
+          </div>
+          <div className="text-headline-large font-bold">{unpreparedCount}</div>
         </div>
       </div>
 
