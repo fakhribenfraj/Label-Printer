@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { List, Bell, RotateCcw } from "lucide-react";
 import { Button } from "./ui/button";
@@ -11,11 +12,15 @@ export default function ShellHeader({
 }: { className?: string } = {}) {
   const { isOpen, onToggle } = useDrawer();
   const [syncing, setSyncing] = useState(false);
+  const router = useRouter();
 
   async function sync() {
     setSyncing(true);
     try {
-      await fetch("/api/sync", { method: "POST" });
+      const r = await fetch("/api/sync", { method: "POST" });
+      if (r.ok) {
+        router.refresh();
+      }
     } finally {
       setSyncing(false);
     }
