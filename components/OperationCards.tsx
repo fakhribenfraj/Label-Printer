@@ -418,40 +418,42 @@ export default function OperationCards({ orders }: OperationCardsProps) {
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start  gap-2">
-                        <input
-                          type="checkbox"
-                          checked={sel.has(o.id)}
-                          onChange={(e) => {
-                            e.stopPropagation();
-                            toggle(o.id);
-                          }}
-                          className="h-4 w-4 rounded border-input text-primary shrink-0"
-                          aria-label={`Select ${o.ref}`}
-                        />
+                        <Badge
+                          variant={orderPrepared ? "default" : "destructive"}
+                          className={
+                            orderPrepared
+                              ? "bg-green-100 text-green-700 border-green-200"
+                              : undefined
+                          }
+                          aria-label={
+                            orderPrepared ? "Prepared" : "Not prepared"
+                          }
+                          title={orderPrepared ? "Prepared" : "Not prepared"}
+                        >
+                          {orderPrepared ? (
+                            <CheckCircle size={16} />
+                          ) : (
+                            <Circle size={16} />
+                          )}
+                        </Badge>
                         <Link
                           href={`/orders/${o.id}`}
-                          className="text-sm text-primary hover:underline"
+                          className="text-sm text-muted-foreground hover:underline"
                           onClick={(e) => e.stopPropagation()}
                         >
                           Order #{o.ref}
                         </Link>
                       </div>
-                      <Badge
-                        variant={orderPrepared ? "default" : "destructive"}
-                        className={
-                          orderPrepared
-                            ? "bg-green-100 text-green-700 border-green-200"
-                            : undefined
-                        }
-                        aria-label={orderPrepared ? "Prepared" : "Not prepared"}
-                        title={orderPrepared ? "Prepared" : "Not prepared"}
-                      >
-                        {orderPrepared ? (
-                          <CheckCircle size={16} />
-                        ) : (
-                          <Circle size={16} />
-                        )}
-                      </Badge>
+                      <input
+                        type="checkbox"
+                        checked={sel.has(o.id)}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          toggle(o.id);
+                        }}
+                        className="h-4 w-4 rounded border-input text-primary shrink-0"
+                        aria-label={`Select ${o.ref}`}
+                      />
                     </div>
                     <CardTitle className="text-lg font-bold">
                       {o.name}
