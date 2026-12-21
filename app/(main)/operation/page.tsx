@@ -1,4 +1,5 @@
 import { load } from "../../../lib/store.ts";
+import { money } from "../../../lib/label.ts";
 import {
   Table,
   TableBody,
@@ -29,11 +30,21 @@ export default async function OperationPage() {
   const ordersRaw = await load<Record<string, any>>("orders", {});
   const orders = Object.values(ordersRaw) as any[];
 
-  const list: OperationOrder[] = orders
-    .filter((o) => {
-      // Show all confirmed or uploaded orders regardless of prepared state
-      return o.status === "confirmed" || o.status === "uploaded";
-    })
+  // Showable pool: confirmed and uploaded orders (per operation-view spec)
+  const showable = orders.filter(
+    (o) => o.status === "confirmed" || o.status === "uploaded",
+  );
+
+  // Overview stats over the showable pool
+  const totalOrders = showable.length;
+  const totalPrice = showable.reduce(
+    (sum, o) => sum + Number(o.total?.totalPrice || 0),
+    0,
+  );
+  const currency = showable[0]?.currencyCode || "TND";
+  const formattedTotal = money(totalPrice, currency);
+
+  const list: OperationOrder[] = showable
     .sort((a, b) => Number(b.reference || 0) - Number(a.reference || 0))
     .map(
       (o): OperationOrder => ({
@@ -95,6 +106,22 @@ export default async function OperationPage() {
           <p className="text-body-large text-muted-foreground">
             Pick and pack products for confirmed orders.
           </p>
+        </div>
+      </div>
+
+      {/* Overview stat strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
+          <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
+            Total orders
+          </div>
+          <div className="text-headline-large font-bold">{totalOrders}</div>
+        </div>
+        <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
+          <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
+            Total price
+          </div>
+          <div className="text-headline-large font-bold">{formattedTotal}</div>
         </div>
       </div>
 
