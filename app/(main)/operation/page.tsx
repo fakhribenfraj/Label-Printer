@@ -30,9 +30,7 @@ export default async function OperationPage() {
   const orders = Object.values(ordersRaw) as any[];
 
   // Showable pool: uploaded orders only (confirmed orders excluded)
-  const showable = orders.filter(
-    (o) => o.status === "uploaded",
-  );
+  const showable = orders.filter((o) => o.status === "uploaded");
 
   // Overview stats over the showable pool
   const totalOrders = showable.length;
@@ -105,8 +103,8 @@ export default async function OperationPage() {
       </div>
 
       {/* Overview stat strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div className="col-span-2 rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
           <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
             Total orders
           </div>
@@ -120,7 +118,7 @@ export default async function OperationPage() {
         </div>
         <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
           <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
-            Remaining unprepared
+            Remaining
           </div>
           <div className="text-headline-large font-bold">{unpreparedCount}</div>
         </div>
