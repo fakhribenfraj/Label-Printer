@@ -1,5 +1,4 @@
 import { load } from "../../../lib/store.ts";
-import { money } from "../../../lib/label.ts";
 import {
   Table,
   TableBody,
@@ -37,12 +36,6 @@ export default async function OperationPage() {
 
   // Overview stats over the showable pool
   const totalOrders = showable.length;
-  const totalPrice = showable.reduce(
-    (sum, o) => sum + Number(o.total?.totalPrice || 0),
-    0,
-  );
-  const currency = showable[0]?.currencyCode || "TND";
-  const formattedTotal = money(totalPrice, currency);
 
   const list: OperationOrder[] = showable
     .sort((a, b) => Number(b.reference || 0) - Number(a.reference || 0))
@@ -117,12 +110,6 @@ export default async function OperationPage() {
           </div>
           <div className="text-headline-large font-bold">{totalOrders}</div>
         </div>
-        <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
-          <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
-            Total price
-          </div>
-          <div className="text-headline-large font-bold">{formattedTotal}</div>
-        </div>
       </div>
 
       {/* Section 1: Products to Prepare */}
@@ -157,7 +144,9 @@ export default async function OperationPage() {
                       key={`${item.name}|${item.options}`}
                       className="border-b border-border hover:bg-surface-variant transition-colors duration-150"
                     >
-                      <TableCell className="p-3 text-center">{item.quantity}x</TableCell>
+                      <TableCell className="p-3 text-center">
+                        {item.quantity}x
+                      </TableCell>
                       <TableCell className="p-3">{item.options}</TableCell>
                       <TableCell className="p-3 text-sm">{item.name}</TableCell>
                     </TableRow>
