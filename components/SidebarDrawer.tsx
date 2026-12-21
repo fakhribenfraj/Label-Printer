@@ -103,7 +103,8 @@ export default function SidebarDrawer({ className }: SidebarDrawerProps = {}) {
     <aside
       className={`
         h-full
-        ${isOpen ? "w-64" : "w-20"}
+        bg-card
+        ${isOpen ? "w-64" : "w-16"}
         max-w-64 transition-width duration-300 overflow-hidden
         flex flex-col items-start justify-between gap-1 shadow-md
         ${className ?? ""}

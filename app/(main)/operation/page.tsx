@@ -106,7 +106,7 @@ export default async function OperationPage() {
                 No products to prepare yet.
               </div>
             ) : (
-              <ul className="divide-y divide-border">
+              <ul className="divide-y divide-border/30">
                 {pickList.map((item) => (
                   <li key={`${item.name}|${item.options}`} className="p-3">
                     <div className="flex justify-between items-baseline">

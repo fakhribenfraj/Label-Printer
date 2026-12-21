@@ -205,253 +205,256 @@ export default function OperationCards({ orders }: OperationCardsProps) {
 
   return (
     <div className="space-y-4">
-      <div className="max-h-[calc(100vh-14rem)] overflow-y-auto rounded-lg border border-border shadow-sm">
+      <div className="rounded-lg border border-border shadow-sm">
         {/* Toolbar: Search group + View toggle group */}
-        <div className="sticky top-0 z-10 bg-card p-4 border-b flex flex-wrap gap-3 items-center">
-        <div className="flex-1 min-w-[200px]">
-          <input
-            placeholder="Search ref, name, products"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            className="w-full px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          />
-        </div>
-        <div className="flex items-center gap-1 border border-input rounded-md overflow-hidden">
-          <button
-            onClick={() => setView("table")}
-            className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
-              view === "table"
-                ? "bg-surface-variant text-accent"
-                : "text-foreground hover:bg-surface-variant"
-            }`}
-          >
-            Table
-          </button>
-          <button
-            onClick={() => setView("cards")}
-            className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
-              view === "cards"
-                ? "bg-surface-variant text-accent"
-                : "text-foreground hover:bg-surface-variant"
-            }`}
-          >
-            Cards
-          </button>
-        </div>
-        {filtered.length > 0 && (
-          <div className="flex items-center gap-2">
+
+        <div className="sticky -top-4 z-10 bg-card p-4 border-b/30 flex flex-wrap gap-3 items-center">
+          <div className="flex-1 min-w-50">
             <input
-              type="checkbox"
-              checked={allOn}
-              onChange={() =>
-                setSel(allOn ? new Set() : new Set(filtered.map((o) => o.id)))
-              }
-              aria-label="Select all"
-              className="h-4 w-4 rounded border-input text-primary"
+              placeholder="Search ref, name, products"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              className="w-full px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             />
-            <span className="text-label-medium text-muted-foreground">
-              Select all
-            </span>
+          </div>
+          <div className="flex items-center gap-1 border border-input rounded-md overflow-hidden">
+            <button
+              onClick={() => setView("table")}
+              className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
+                view === "table"
+                  ? "bg-surface-variant text-accent"
+                  : "text-foreground hover:bg-surface-variant"
+              }`}
+            >
+              Table
+            </button>
+            <button
+              onClick={() => setView("cards")}
+              className={`px-3 py-1.5 text-label-medium font-medium transition-all duration-150 ${
+                view === "cards"
+                  ? "bg-surface-variant text-accent"
+                  : "text-foreground hover:bg-surface-variant"
+              }`}
+            >
+              Cards
+            </button>
+          </div>
+          {filtered.length > 0 && (
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={allOn}
+                onChange={() =>
+                  setSel(allOn ? new Set() : new Set(filtered.map((o) => o.id)))
+                }
+                aria-label="Select all"
+                className="h-4 w-4 rounded border-input text-primary"
+              />
+              <span className="text-label-medium text-muted-foreground">
+                Select all
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Actions group (visible only when ≥1 item selected) */}
+        {sel.size > 0 && (
+          <div className="sticky top-16 z-10 bg-card p-4 border-b/30 flex items-center gap-3">
+            <Button onClick={print} size="sm">
+              Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
+            </Button>
+            <Button
+              onClick={markAllPrepared}
+              variant="default"
+              size="sm"
+              disabled={busy.size > 0}
+            >
+              {busy.size > 0 ? "Marking…" : "Mark prepared"}
+            </Button>
+            <Button
+              onClick={markAllUnprepared}
+              variant="outline"
+              size="sm"
+              disabled={busy.size > 0}
+            >
+              {busy.size > 0 ? "Marking…" : "Mark unprepared"}
+            </Button>
           </div>
         )}
-      </div>
 
-      {/* Actions group (visible only when ≥1 item selected) */}
-      {sel.size > 0 && (
-        <div className="sticky top-[4rem] z-10 bg-card p-4 border-b flex items-center gap-3">
-          <Button onClick={print} size="sm">
-            Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
-          </Button>
-          <Button
-            onClick={markAllPrepared}
-            variant="default"
-            size="sm"
-            disabled={busy.size > 0}
-          >
-            {busy.size > 0 ? "Marking…" : "Mark prepared"}
-          </Button>
-          <Button
-            onClick={markAllUnprepared}
-            variant="outline"
-            size="sm"
-            disabled={busy.size > 0}
-          >
-            {busy.size > 0 ? "Marking…" : "Mark unprepared"}
-          </Button>
-        </div>
-      )}
-
-      {filtered.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">No orders to prepare.</p>
-        </div>
-      ) : view === "table" ? (
-        <Table className="w-full text-sm">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[40px] p-3">
-                <input
-                  type="checkbox"
-                  checked={allOn}
-                  onChange={() =>
-                    setSel(
-                      allOn ? new Set() : new Set(filtered.map((o) => o.id)),
-                    )
-                  }
-                  aria-label="Select all"
-                  className="h-4 w-4 rounded border-input text-primary"
-                />
-              </TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
-                #
-              </TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
-                Customer
-              </TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
-                Products
-              </TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
-                Status
-              </TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
-                Prepared
-              </TableHead>
-              <TableHead className="p-3 text-label-medium uppercase tracking-wider">
-                Actions
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filtered.map((o) => (
-              <TableRow
-                key={o.id}
-                className="border-b border-border hover:bg-surface-variant transition-colors duration-150"
-              >
-                <TableCell className="w-[40px] p-3">
+        {filtered.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">No orders to prepare.</p>
+          </div>
+        ) : view === "table" ? (
+          <Table className="w-full text-sm">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[40px] p-3">
                   <input
                     type="checkbox"
-                    checked={sel.has(o.id)}
-                    onChange={() => toggle(o.id)}
+                    checked={allOn}
+                    onChange={() =>
+                      setSel(
+                        allOn ? new Set() : new Set(filtered.map((o) => o.id)),
+                      )
+                    }
+                    aria-label="Select all"
                     className="h-4 w-4 rounded border-input text-primary"
-                    aria-label={`Select ${o.ref}`}
                   />
-                </TableCell>
-                <TableCell className="p-3">
-                  <Link
-                    href={`/orders/${o.id}`}
-                    className="text-primary font-medium hover:underline"
-                  >
-                    Order #{o.ref}
-                  </Link>
-                </TableCell>
-                <TableCell className="p-3 font-medium">
-                  {o.name || "—"}
-                </TableCell>
-                <TableCell className="p-3">{o.products}</TableCell>
-                <TableCell className="p-3">{o.status}</TableCell>
-                <TableCell className="p-3">
-                  <span
-                    className={`inline-block px-2 py-0.5 rounded text-[24px] font-semibold border ${
-                      o.printed
-                        ? "bg-green-100 text-green-700 border-green-200"
-                        : "bg-red-100 text-red-700 border-red-200"
-                    }`}
-                  >
-                    {o.printed ? "PREPARED" : "NOT PREPARED"}
-                  </span>
-                </TableCell>
-                <TableCell className="p-3 flex gap-2">
-                  <Button
-                    onClick={() => markPrepared(o.id)}
-                    disabled={busy.has(o.id) || o.printed}
-                    size="sm"
-                  >
-                    {busy.has(o.id) ? "Marking…" : "Mark Prepared"}
-                  </Button>
-                  <a
-                    href={`/print?t=vertical&id=${o.id}`}
-                    className="px-2 py-1 rounded-md border bg-transparent hover:bg-accent text-xs font-medium transition-colors text-center"
-                  >
-                    Print label
-                  </a>
-                </TableCell>
+                </TableHead>
+                <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                  #
+                </TableHead>
+                <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                  Customer
+                </TableHead>
+                <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                  Products
+                </TableHead>
+                <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                  Status
+                </TableHead>
+                <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                  Prepared
+                </TableHead>
+                <TableHead className="p-3 text-label-medium uppercase tracking-wider">
+                  Actions
+                </TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((o) => {
-            const orderPrepared = prepared[o.id] ?? o.prepared;
-            return (
-              <Card
-                key={o.id}
-                className="border-[1px] bg-card text-card-foreground shadow-sm overflow-hidden"
-                onClick={() => handleCardClick(o.id)}
-                style={{ touchAction: "manipulation" }}
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start  gap-2">
-                      <input
-                        type="checkbox"
-                        checked={sel.has(o.id)}
-                        onChange={(e) => {
-                          e.stopPropagation();
-                          toggle(o.id);
-                        }}
-                        className="h-4 w-4 rounded border-input text-primary shrink-0"
-                        aria-label={`Select ${o.ref}`}
-                      />
-                      <Link
-                        href={`/orders/${o.id}`}
-                        className="text-sm text-primary hover:underline"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        Order #{o.ref}
-                      </Link>
-                    </div>
-                    <Badge
-                      variant={orderPrepared ? "default" : "destructive"}
-                      className={
-                        orderPrepared
-                          ? "bg-green-100 text-green-700 border-green-200"
-                          : undefined
-                      }
-                      aria-label={orderPrepared ? "Prepared" : "Not prepared"}
-                      title={orderPrepared ? "Prepared" : "Not prepared"}
+            </TableHeader>
+            <TableBody>
+              {filtered.map((o) => (
+                <TableRow
+                  key={o.id}
+                  className="border-b border-border hover:bg-surface-variant transition-colors duration-150"
+                >
+                  <TableCell className="w-[40px] p-3">
+                    <input
+                      type="checkbox"
+                      checked={sel.has(o.id)}
+                      onChange={() => toggle(o.id)}
+                      className="h-4 w-4 rounded border-input text-primary"
+                      aria-label={`Select ${o.ref}`}
+                    />
+                  </TableCell>
+                  <TableCell className="p-3">
+                    <Link
+                      href={`/orders/${o.id}`}
+                      className="text-primary font-medium hover:underline"
                     >
-                      {orderPrepared ? (
-                        <CheckCircle size={16} />
-                      ) : (
-                        <Circle size={16} />
-                      )}
-                    </Badge>
-                  </div>
-                  <CardTitle className="text-lg font-bold">{o.name}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <div className="space-y-1">
-                    {o.cartItems.map((item, i) => (
-                      <div key={i} className="font-medium">
-                        {item.quantity}x
-                        {item.options ? ` (${item.options}) ` : " "}
-                        {item.name}
+                      Order #{o.ref}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="p-3 font-medium">
+                    {o.name || "—"}
+                  </TableCell>
+                  <TableCell className="p-3">{o.products}</TableCell>
+                  <TableCell className="p-3">{o.status}</TableCell>
+                  <TableCell className="p-3">
+                    <span
+                      className={`inline-block px-2 py-0.5 rounded text-[24px] font-semibold border ${
+                        o.printed
+                          ? "bg-green-100 text-green-700 border-green-200"
+                          : "bg-red-100 text-red-700 border-red-200"
+                      }`}
+                    >
+                      {o.printed ? "PREPARED" : "NOT PREPARED"}
+                    </span>
+                  </TableCell>
+                  <TableCell className="p-3 flex gap-2">
+                    <Button
+                      onClick={() => markPrepared(o.id)}
+                      disabled={busy.has(o.id) || o.printed}
+                      size="sm"
+                    >
+                      {busy.has(o.id) ? "Marking…" : "Mark Prepared"}
+                    </Button>
+                    <a
+                      href={`/print?t=vertical&id=${o.id}`}
+                      className="px-2 py-1 rounded-md border bg-transparent hover:bg-accent text-xs font-medium transition-colors text-center"
+                    >
+                      Print label
+                    </a>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 p-4 gap-6">
+            {filtered.map((o) => {
+              const orderPrepared = prepared[o.id] ?? o.prepared;
+              return (
+                <Card
+                  key={o.id}
+                  className="border-[1px] bg-card text-card-foreground shadow-sm overflow-hidden"
+                  onClick={() => handleCardClick(o.id)}
+                  style={{ touchAction: "manipulation" }}
+                >
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start  gap-2">
+                        <input
+                          type="checkbox"
+                          checked={sel.has(o.id)}
+                          onChange={(e) => {
+                            e.stopPropagation();
+                            toggle(o.id);
+                          }}
+                          className="h-4 w-4 rounded border-input text-primary shrink-0"
+                          aria-label={`Select ${o.ref}`}
+                        />
+                        <Link
+                          href={`/orders/${o.id}`}
+                          className="text-sm text-primary hover:underline"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          Order #{o.ref}
+                        </Link>
                       </div>
-                    ))}
-                  </div>
-                  {o.notes && (
-                    <div className="text-sm text-muted-foreground">
-                      {o.notes}
+                      <Badge
+                        variant={orderPrepared ? "default" : "destructive"}
+                        className={
+                          orderPrepared
+                            ? "bg-green-100 text-green-700 border-green-200"
+                            : undefined
+                        }
+                        aria-label={orderPrepared ? "Prepared" : "Not prepared"}
+                        title={orderPrepared ? "Prepared" : "Not prepared"}
+                      >
+                        {orderPrepared ? (
+                          <CheckCircle size={16} />
+                        ) : (
+                          <Circle size={16} />
+                        )}
+                      </Badge>
                     </div>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+                    <CardTitle className="text-lg font-bold">
+                      {o.name}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <div className="space-y-1">
+                      {o.cartItems.map((item, i) => (
+                        <div key={i} className="font-medium">
+                          {item.quantity}x
+                          {item.options ? ` (${item.options}) ` : " "}
+                          {item.name}
+                        </div>
+                      ))}
+                    </div>
+                    {o.notes && (
+                      <div className="text-sm text-muted-foreground">
+                        {o.notes}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

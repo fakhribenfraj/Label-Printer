@@ -12,6 +12,7 @@
   /* ── Material Design tonal palette (surface / on-surface) ── */
   --color-surface: #ffffff;
   --color-surface-variant: #f7f9f9;
+  --color-background: #f7f9f9;
   --color-foreground: #1a2020;
   --color-on-surface: #1a2020;
   --color-on-surface-variant: #495050;
