@@ -3,3 +3,7 @@ node_modules
 data
 .env
 .tmp
+
+# Auto-generated build artifacts (regenerated on type-check / dev server)
+next-env.d.ts
+tsconfig.tsbuildinfo
