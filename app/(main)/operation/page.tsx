@@ -29,9 +29,9 @@ export default async function OperationPage() {
   const ordersRaw = await load<Record<string, any>>("orders", {});
   const orders = Object.values(ordersRaw) as any[];
 
-  // Showable pool: confirmed and uploaded orders (per operation-view spec)
+  // Showable pool: uploaded orders only (confirmed orders excluded)
   const showable = orders.filter(
-    (o) => o.status === "confirmed" || o.status === "uploaded",
+    (o) => o.status === "uploaded",
   );
 
   // Overview stats over the showable pool

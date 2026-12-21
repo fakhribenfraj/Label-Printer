@@ -6,23 +6,18 @@ Lets operators view confirmed and uploaded orders in Operation as cards or a tab
 
 ## Requirements
 
-### Requirement: Operation lists confirmable and uploadable orders
+### Requirement: Operation lists uploadable orders
 
-The system SHALL display all orders with status "confirmed" or "uploaded" on the Operation page, regardless of whether they have been marked prepared.
-
-#### Scenario: Confirmed orders appear in Operation
-
-- **WHEN** an order has status "confirmed"
-- **THEN** the order appears on the Operation page
+The system SHALL display all orders with status "uploaded" on the Operation page, regardless of whether they have been marked prepared.
 
 #### Scenario: Uploaded orders appear in Operation
 
 - **WHEN** an order has status "uploaded"
 - **THEN** the order appears on the Operation page
 
-#### Scenario: Prepared orders still appear in Operation
+#### Scenario: Prepared uploaded orders still appear in Operation
 
-- **WHEN** an order has status "confirmed" or "uploaded" and has been marked prepared
+- **WHEN** an order has status "uploaded" and has been marked prepared
 - **THEN** the order still appears on the Operation page
 
 ### Requirement: Operation offers table and cards views
