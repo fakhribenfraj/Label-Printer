@@ -5,7 +5,13 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
-import { CheckCircle, Circle } from "lucide-react";
+import { CheckCircle, Circle, MoreHorizontal } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@radix-ui/react-dropdown-menu";
 import { defaultTemplate } from "../lib/templates/index.tsx";
 import {
   Table,
@@ -265,26 +271,36 @@ export default function OperationCards({ orders }: OperationCardsProps) {
 
           {/* Actions group (visible only when ≥1 item selected) */}
           {sel.size > 0 && (
-            <div className="bg-card p-4 border-b/30 flex items-center gap-3">
-              <Button onClick={print} size="sm">
-                Print {sel.size || ""} label{sel.size === 1 ? "" : "s"}
+            <div className="bg-card w-full justify-between p-4 border-b/30 flex items-center gap-3">
+              <span className="text-label-medium font-medium text-muted-foreground">
+                {sel.size} selected
+              </span>
+              <Button onClick={print} size="sm" variant="outline">
+                Print labels
               </Button>
-              <Button
-                onClick={markAllPrepared}
-                variant="default"
-                size="sm"
-                disabled={busy.size > 0}
-              >
-                {busy.size > 0 ? "Marking…" : "Mark prepared"}
-              </Button>
-              <Button
-                onClick={markAllUnprepared}
-                variant="outline"
-                size="sm"
-                disabled={busy.size > 0}
-              >
-                {busy.size > 0 ? "Marking…" : "Mark unprepared"}
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" aria-label="More actions">
+                    <MoreHorizontal size={18} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="border border-border bg-card text-card-foreground shadow-lg rounded-lg p-1.5 min-w-[160px]">
+                  <DropdownMenuItem
+                    onClick={markAllPrepared}
+                    disabled={busy.size > 0}
+                    className="rounded-md px-3 py-2 text-sm font-medium text-foreground outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                  >
+                    {busy.size > 0 ? "Marking…" : "Mark prepared"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={markAllUnprepared}
+                    disabled={busy.size > 0}
+                    className="rounded-md px-3 py-2 text-sm font-medium text-foreground outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                  >
+                    {busy.size > 0 ? "Marking…" : "Mark unprepared"}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           )}
         </div>
