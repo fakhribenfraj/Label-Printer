@@ -35,7 +35,7 @@ export default async function OperationPage() {
           quantity: l.quantity,
           name: l.product?.name || "",
           options: (l.selectedVariants || [])
-            .map((v: any) => `${v.name}: ${v.value}`)
+            .map((v: any) => v.value)
             .filter(Boolean)
             .join(", "),
         })),
