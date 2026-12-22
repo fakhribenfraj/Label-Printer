@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { List, Bell, RotateCcw } from "lucide-react";
+import { List, Bell, RefreshCw } from "lucide-react";
 import { Button } from "./ui/button";
 import { useDrawer } from "./DrawerProvider";
 
@@ -55,7 +55,7 @@ export default function ShellHeader({
           disabled={syncing}
           aria-label={syncing ? "Syncing…" : "Sync orders"}
         >
-          <RotateCcw size={20} className={syncing ? "animate-spin" : ""} />
+          <RefreshCw size={20} className={syncing ? "animate-spin" : ""} />
         </Button>
       </div>
     </header>

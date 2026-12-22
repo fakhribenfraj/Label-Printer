@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "./ui/button";
-import { RotateCcw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 interface SyncButtonProps {
   iconOnly?: boolean;
@@ -40,7 +40,7 @@ export default function SyncButton({ iconOnly = false }: SyncButtonProps) {
         aria-label="Sync orders"
       >
         {iconOnly ? (
-          <RotateCcw size={18} />
+          <RefreshCw size={18} />
         ) : busy ? (
           "Syncing…"
         ) : (
