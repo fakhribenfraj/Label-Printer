@@ -39,7 +39,7 @@ export default async function OperationPage() {
         id: o._id,
         ref: o.reference,
         name: o.customer?.name || "",
-        notes: o.customer?.note || o.notes || "",
+        notes: o.note || "",
         cartItems: (o.cart || []).map((l: any) => ({
           quantity: l.quantity,
           name: l.product?.name || "",
