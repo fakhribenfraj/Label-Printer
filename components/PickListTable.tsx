@@ -12,7 +12,7 @@ import {
 
 interface PickListTableProps {
   orders: Array<{
-    cartItems: Array<{ quantity: number; name: string; options: string }>;
+    cartItems: Array<{ quantity: number; name: string; options: string; pricePerUnit: string | number }>;
     prepared: boolean;
     status: string;
   }>;
@@ -37,7 +37,6 @@ export default function PickListTable({ orders }: PickListTableProps) {
       </div>
     );
   }
-
   return (
     <Table>
       <TableHeader className="sticky top-0 z-10 border-b bg-surface-variant/50 backdrop-blur">
@@ -62,9 +61,7 @@ export default function PickListTable({ orders }: PickListTableProps) {
             <TableCell className="p-3 text-sm font-medium">
               {item.name}
             </TableCell>
-            <TableCell className="p-3 text-sm">
-              {item.options || "—"}
-            </TableCell>
+            <TableCell className="p-3 text-sm">{item.options || item.pricePerUnit || "—"}</TableCell>
             <TableCell className="p-3 text-center">
               <div className="flex items-center justify-center gap-2">
                 <div className="text-[10px] text-green-700 font-semibold">

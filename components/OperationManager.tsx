@@ -10,7 +10,7 @@ interface OperationOrder {
   ref: string | number;
   name: string;
   products: string;
-  cartItems: Array<{ quantity: number; name: string; options: string }>;
+  cartItems: Array<{ quantity: number; name: string; options: string; pricePerUnit: string | number }>;
   notes: string;
   status: string;
   printed: boolean;
@@ -22,7 +22,9 @@ interface OperationManagerProps {
   initialOrders: OperationOrder[];
 }
 
-export default function OperationManager({ initialOrders }: OperationManagerProps) {
+export default function OperationManager({
+  initialOrders,
+}: OperationManagerProps) {
   const [prepared, setPrepared] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     initialOrders.forEach((o) => {
@@ -79,7 +81,11 @@ export default function OperationManager({ initialOrders }: OperationManagerProp
 
       {/* Section 2: Operation List */}
       <section aria-label="Operation List" id="operation-list">
-        <OperationCards orders={orders} prepared={prepared} togglePrepared={togglePrepared} />
+        <OperationCards
+          orders={orders}
+          prepared={prepared}
+          togglePrepared={togglePrepared}
+        />
       </section>
     </div>
   );

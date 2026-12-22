@@ -8,7 +8,7 @@ interface OperationOrder {
   ref: string | number;
   name: string;
   products: string;
-  cartItems: Array<{ quantity: number; name: string; options: string }>;
+  cartItems: Array<{ quantity: number; name: string; options: string; pricePerUnit: string | number }>;
   notes: string;
   status: string;
   printed: boolean;
@@ -38,6 +38,7 @@ export default async function OperationPage() {
             .map((v: any) => v.value)
             .filter(Boolean)
             .join(", "),
+          pricePerUnit: l.pricePerUnit ?? "",
         })),
         products: (o.cart || [])
           .map((l: any) => `${l.quantity}x ${l.product?.name || ""}`)

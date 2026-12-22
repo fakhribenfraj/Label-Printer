@@ -1,6 +1,7 @@
 export interface PickListItem {
   name: string;
   options: string;
+  pricePerUnit: string | number;
   total: number;
   prepared: number;
   unprepared: number;
@@ -10,6 +11,7 @@ interface CartItemLike {
   quantity: number;
   name: string;
   options: string;
+  pricePerUnit: string | number;
 }
 
 interface OrderLike {
@@ -50,6 +52,7 @@ export function buildPickList(orders: OrderLike[]): PickListItem[] {
         map.set(key, {
           name: item.name,
           options: item.options,
+          pricePerUnit: item.pricePerUnit,
           total: item.quantity,
           prepared: isPrepared ? item.quantity : 0,
           unprepared: isPrepared ? 0 : item.quantity,
