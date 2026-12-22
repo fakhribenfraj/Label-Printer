@@ -37,9 +37,11 @@ interface OperationOrder {
 
 interface OperationCardsProps {
   orders: OperationOrder[];
+  prepared: Record<string, boolean>;
+  togglePrepared: (id: string, next: boolean) => Promise<boolean>;
 }
 
-export default function OperationCards({ orders }: OperationCardsProps) {
+export default function OperationCards({ orders, prepared, togglePrepared }: OperationCardsProps) {
   const [busy, setBusy] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
   const [view, setView] = useState<"table" | "cards">("cards");
@@ -66,13 +68,6 @@ export default function OperationCards({ orders }: OperationCardsProps) {
   const [sel, setSel] = useState<Set<string>>(new Set());
 
   const DOUBLE_TAP_THRESHOLD = 300;
-  const [prepared, setPrepared] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    orders.forEach((o) => {
-      initial[o.id] = o.prepared;
-    });
-    return initial;
-  });
   const lastTap = useRef<Map<string, number>>(new Map());
 
   const totalOrders = orders.length;
@@ -99,28 +94,13 @@ export default function OperationCards({ orders }: OperationCardsProps) {
   const markPrepared = async (id: string) => {
     setBusy((prev) => new Set([...prev, id]));
     try {
-      const res = await fetch(`/api/orders/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ printed: true }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        alert(err.error || "Failed to mark as prepared");
-        return;
-      }
+      await togglePrepared(id, true);
+    } finally {
       setBusy((prev) => {
         const next = new Set(prev);
         next.delete(id);
         return next;
       });
-    } catch {
-      setBusy((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-      alert("Failed to mark as prepared");
     }
   };
 
@@ -129,39 +109,12 @@ export default function OperationCards({ orders }: OperationCardsProps) {
     const last = lastTap.current.get(id) ?? 0;
     if (now - last < DOUBLE_TAP_THRESHOLD) {
       lastTap.current.delete(id);
-      togglePrepared(id);
+      const order = orders.find((o) => o.id === id);
+      const next = order ? !order.prepared : false;
+      togglePrepared(id, next);
     } else {
       lastTap.current.set(id, now);
       setTimeout(() => lastTap.current.delete(id), DOUBLE_TAP_THRESHOLD);
-    }
-  };
-
-  const togglePrepared = async (id: string) => {
-    const order = orders.find((o) => o.id === id);
-    if (!order) return;
-    const current = prepared[id] ?? order.prepared;
-    const next = !current;
-
-    // Optimistic update
-    setPrepared((prev) => ({ ...prev, [id]: next }));
-
-    try {
-      const res = await fetch(`/api/orders/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prepared: next }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        // Revert optimistic update
-        setPrepared((prev) => ({ ...prev, [id]: order.prepared }));
-        alert(err.error || "Failed to update prepared state");
-        return;
-      }
-    } catch {
-      // Revert optimistic update
-      setPrepared((prev) => ({ ...prev, [id]: order.prepared }));
-      alert("Failed to update prepared state");
     }
   };
 
@@ -170,13 +123,7 @@ export default function OperationCards({ orders }: OperationCardsProps) {
     setBusy((prev) => new Set([...prev, ...ids]));
     try {
       await Promise.all(
-        ids.map((id) =>
-          fetch(`/api/orders/${id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prepared: true }),
-          }),
-        ),
+        ids.map((id) => togglePrepared(id, true)),
       );
       setSel(new Set());
     } catch {
@@ -195,13 +142,7 @@ export default function OperationCards({ orders }: OperationCardsProps) {
     setBusy((prev) => new Set([...prev, ...ids]));
     try {
       await Promise.all(
-        ids.map((id) =>
-          fetch(`/api/orders/${id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prepared: false }),
-          }),
-        ),
+        ids.map((id) => togglePrepared(id, false)),
       );
       setSel(new Set());
     } catch {
@@ -405,18 +346,18 @@ export default function OperationCards({ orders }: OperationCardsProps) {
                   <TableCell className="p-3">
                     <span
                       className={`inline-block px-2 py-0.5 rounded text-[24px] font-semibold border ${
-                        o.printed
+                        prepared[o.id] ?? o.prepared
                           ? "bg-green-100 text-green-700 border-green-200"
                           : "bg-red-100 text-red-700 border-red-200"
                       }`}
                     >
-                      {o.printed ? "PREPARED" : "NOT PREPARED"}
+                      {prepared[o.id] ?? o.prepared ? "PREPARED" : "NOT PREPARED"}
                     </span>
                   </TableCell>
                   <TableCell className="p-3 flex gap-2">
                     <Button
                       onClick={() => markPrepared(o.id)}
-                      disabled={busy.has(o.id) || o.printed}
+                      disabled={busy.has(o.id) || (prepared[o.id] ?? o.prepared)}
                       size="sm"
                     >
                       {busy.has(o.id) ? "Marking…" : "Mark Prepared"}

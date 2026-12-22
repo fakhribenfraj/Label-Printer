@@ -1,14 +1,5 @@
 import { load } from "../../../lib/store.ts";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../../../components/ui/table";
-import OperationCards from "../../../components/OperationCards.tsx";
-import ScrollToOrderListButton from "../../../components/ScrollToOrderListButton.tsx";
+import OperationManager from "../../../components/OperationManager";
 
 export const dynamic = "force-dynamic";
 
@@ -58,34 +49,6 @@ export default async function OperationPage() {
       }),
     );
 
-  // Aggregate products to prepare: group by name + selected options,
-  // sum quantities across non-prepared confirmed/uploaded orders.
-  const aggregateMap = new Map<
-    string,
-    { quantity: number; name: string; options: string }
-  >();
-
-  list.forEach((o) => {
-    if (o.prepared) return;
-    (o.cartItems || []).forEach((item) => {
-      const key = `${item.name}|${item.options}`;
-      const existing = aggregateMap.get(key);
-      if (existing) {
-        existing.quantity += item.quantity;
-      } else {
-        aggregateMap.set(key, {
-          quantity: item.quantity,
-          name: item.name,
-          options: item.options,
-        });
-      }
-    });
-  });
-
-  const pickList = Array.from(aggregateMap.values()).sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -97,57 +60,7 @@ export default async function OperationPage() {
         </div>
       </div>
 
-      {/* Section 1: Products to Prepare */}
-      <section aria-label="Products to Prepare" id="products-to-prepare">
-        <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-border">
-            <h2 className="text-title-large">Products to Prepare</h2>
-          </div>
-          <div className="p-4">
-            {pickList.length === 0 ? (
-              <div className="p-8 text-center text-muted-foreground">
-                No products to prepare yet.
-              </div>
-            ) : (
-              <Table>
-                <TableHeader className="sticky top-0 z-10 border-b bg-surface-variant/50 backdrop-blur">
-                  <TableRow>
-                    <TableHead className="p-3 text-label-medium uppercase tracking-wider">
-                      quantity
-                    </TableHead>
-                    <TableHead className="p-3 text-label-medium uppercase tracking-wider">
-                      options
-                    </TableHead>
-                    <TableHead className="p-3 text-label-medium uppercase tracking-wider">
-                      name
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {pickList.map((item) => (
-                    <TableRow
-                      key={`${item.name}|${item.options}`}
-                      className="border-b border-border hover:bg-surface-variant transition-colors duration-150"
-                    >
-                      <TableCell className="p-3 text-center">
-                        {item.quantity}x
-                      </TableCell>
-                      <TableCell className="p-3">{item.options}</TableCell>
-                      <TableCell className="p-3 text-sm">{item.name}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-            <ScrollToOrderListButton />
-          </div>
-        </div>
-      </section>
-
-      {/* Section 2: The Rest */}
-      <section aria-label="Operation List" id="operation-list">
-        <OperationCards orders={list} />
-      </section>
+      <OperationManager initialOrders={list} />
     </div>
   );
 }
