@@ -63,12 +63,6 @@ export default function OperationCards({ orders }: OperationCardsProps) {
         .includes(q.toLowerCase()),
   );
 
-  const totalOrders = orders.length;
-  const preparedCount = orders.filter(
-    (o) => prepared[o.id] ?? o.prepared,
-  ).length;
-  const unpreparedCount = totalOrders - preparedCount;
-
   const [sel, setSel] = useState<Set<string>>(new Set());
 
   const DOUBLE_TAP_THRESHOLD = 300;
@@ -80,6 +74,12 @@ export default function OperationCards({ orders }: OperationCardsProps) {
     return initial;
   });
   const lastTap = useRef<Map<string, number>>(new Map());
+
+  const totalOrders = orders.length;
+  const preparedCount = orders.filter(
+    (o) => prepared[o.id] ?? o.prepared,
+  ).length;
+  const unpreparedCount = totalOrders - preparedCount;
 
   const toggle = (id: string) =>
     setSel((s) => {
