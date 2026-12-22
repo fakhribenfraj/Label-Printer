@@ -63,6 +63,12 @@ export default function OperationCards({ orders }: OperationCardsProps) {
         .includes(q.toLowerCase()),
   );
 
+  const totalOrders = orders.length;
+  const preparedCount = orders.filter(
+    (o) => prepared[o.id] ?? o.prepared,
+  ).length;
+  const unpreparedCount = totalOrders - preparedCount;
+
   const [sel, setSel] = useState<Set<string>>(new Set());
 
   const DOUBLE_TAP_THRESHOLD = 300;
@@ -211,6 +217,28 @@ export default function OperationCards({ orders }: OperationCardsProps) {
 
   return (
     <div className="space-y-4">
+      {/* Overview stat strip */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="col-span-2 rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
+          <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
+            Total orders
+          </div>
+          <div className="text-headline-large font-bold">{totalOrders}</div>
+        </div>
+        <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
+          <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
+            Prepared
+          </div>
+          <div className="text-headline-large font-bold">{preparedCount}</div>
+        </div>
+        <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-4">
+          <div className="text-label-medium text-muted-foreground uppercase tracking-wider">
+            Remaining
+          </div>
+          <div className="text-headline-large font-bold">{unpreparedCount}</div>
+        </div>
+      </div>
+
       <div className="rounded-lg border border-border shadow-sm">
         {/* Toolbar: Search group + View toggle group */}
 
