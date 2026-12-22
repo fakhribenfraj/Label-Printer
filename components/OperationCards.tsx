@@ -45,6 +45,7 @@ export default function OperationCards({ orders, prepared, togglePrepared }: Ope
   const [busy, setBusy] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
   const [view, setView] = useState<"table" | "cards">("cards");
+  const [filter, setFilter] = useState<"all" | "prepared" | "unprepared">("all");
 
   useEffect(() => {
     const saved = localStorage.getItem("operation-view");
@@ -57,13 +58,18 @@ export default function OperationCards({ orders, prepared, togglePrepared }: Ope
     localStorage.setItem("operation-view", view);
   }, [view]);
 
-  const filtered = orders.filter(
-    (o) =>
+  const filtered = orders.filter((o) => {
+    const matchesSearch =
       !q ||
       `${o.ref} ${o.name} ${o.products}`
         .toLowerCase()
-        .includes(q.toLowerCase()),
-  );
+        .includes(q.toLowerCase());
+    const isPrepared = prepared[o.id] ?? o.prepared;
+    const matchesFilter =
+      filter === "all" ||
+      (filter === "prepared" ? isPrepared : !isPrepared);
+    return matchesSearch && matchesFilter;
+  });
 
   const [sel, setSel] = useState<Set<string>>(new Set());
 
@@ -192,6 +198,21 @@ export default function OperationCards({ orders, prepared, togglePrepared }: Ope
                 onChange={(e) => setQ(e.target.value)}
                 className="w-full px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               />
+            </div>
+            <div className="flex-shrink-0">
+              <select
+                value={filter}
+                onChange={(e) =>
+                  setFilter(
+                    e.target.value as "all" | "prepared" | "unprepared",
+                  )
+                }
+                className="w-full px-2 py-1.5 border border-input rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <option value="all">All</option>
+                <option value="prepared">Prepared</option>
+                <option value="unprepared">Unprepared</option>
+              </select>
             </div>
             <div className="flex-1 flex items-center gap-3 justify-between">
               <div className="flex items-center gap-1 border border-input rounded-md overflow-hidden">
