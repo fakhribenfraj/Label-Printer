@@ -48,28 +48,35 @@ export default function PickListTable({ orders }: PickListTableProps) {
           <TableHead className="p-3 text-label-medium uppercase tracking-wider">
             options
           </TableHead>
+          <TableHead className="p-3 text-center text-label-medium uppercase tracking-wider w-[60px]">
+            nb
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {pickList.map((item) => (
-          <>
-            <TableRow className="border-b border-border hover:bg-surface-variant transition-colors duration-150">
-              <TableCell className="p-3 text-sm font-medium">
-                {item.name}
-              </TableCell>
-              <TableCell className="p-3 text-sm">
-                {item.options || "—"}
-              </TableCell>
-            </TableRow>
-            <TableRow className="border-b border-border hover:bg-surface-variant transition-colors duration-150">
-              <TableCell className="p-3 text-sm font-mono">
-                <span className="text-foreground">{item.total}</span>{" "}
-                <span className="ml-2 text-green-700">{item.prepared}</span>{" "}
-                <span className="ml-2 text-red-700">{item.unprepared}</span>
-              </TableCell>
-              <TableCell className="p-3" />
-            </TableRow>
-          </>
+          <TableRow
+            key={`${item.name}|${item.options}`}
+            className="border-b border-border hover:bg-surface-variant transition-colors duration-150"
+          >
+            <TableCell className="p-3 text-sm font-medium">
+              {item.name}
+            </TableCell>
+            <TableCell className="p-3 text-sm">{item.options || "—"}</TableCell>
+            <TableCell className="p-3 text-center">
+              <div className="flex items-center justify-center gap-2">
+                <div className="text-[10px] text-green-700 font-semibold">
+                  {item.prepared}
+                </div>
+                <div className="text-[10px] text-red-700 font-semibold">
+                  {item.unprepared}
+                </div>
+              </div>
+              <div className="font-mono text-sm text-foreground border-t border-border mt-1 pt-1">
+                {item.total}
+              </div>
+            </TableCell>
+          </TableRow>
         ))}
       </TableBody>
     </Table>
