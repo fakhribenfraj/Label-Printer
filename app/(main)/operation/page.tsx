@@ -34,8 +34,8 @@ export default async function OperationPage() {
         cartItems: (o.cart || []).map((l: any) => ({
           quantity: l.quantity,
           name: l.product?.name || "",
-          options: (l.selectedOptionsPerItem || [])
-            .flat()
+          options: (l.selectedVariants || [])
+            .map((v: any) => `${v.name}: ${v.value}`)
             .filter(Boolean)
             .join(", "),
         })),
