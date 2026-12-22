@@ -54,15 +54,17 @@ export default function PickListTable({ orders }: PickListTableProps) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {pickList.map((item) => (
+        {pickList.map((item, index) => (
           <TableRow
-            key={`${item.name}|${item.options}`}
+            key={index}
             className="border-b border-border hover:bg-surface-variant transition-colors duration-150"
           >
             <TableCell className="p-3 text-sm font-medium">
               {item.name}
             </TableCell>
-            <TableCell className="p-3 text-sm">{item.options || "—"}</TableCell>
+            <TableCell className="p-3 text-sm">
+              {item.options || "—"}
+            </TableCell>
             <TableCell className="p-3 text-center">
               <div className="flex items-center justify-center gap-2">
                 <div className="text-[10px] text-green-700 font-semibold">
