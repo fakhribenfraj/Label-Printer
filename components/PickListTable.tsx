@@ -70,13 +70,18 @@ export default function PickListTable({ orders }: PickListTableProps) {
               {item.options || item.pricePerUnit || "—"}
             </TableCell>
             <TableCell className="p-3 text-center">
-              <div className="flex items-center justify-center gap-2">
-                {item.prepared && item.prepared > 0 && (
+              <div className="flex items-center justify-center gap-1">
+                {item.prepared > 0 && (
                   <div className="text-[10px] text-green-700 font-semibold">
                     {item.prepared}
                   </div>
                 )}
-                {item.unprepared && item.unprepared > 0 && (
+                {item.prepared > 0 && item.unprepared > 0 && (
+                  <div className="text-[10px] text-muted-foreground font-semibold">
+                    /
+                  </div>
+                )}
+                {item.unprepared > 0 && (
                   <div className="text-[10px] text-red-700 font-semibold">
                     {item.unprepared}
                   </div>
